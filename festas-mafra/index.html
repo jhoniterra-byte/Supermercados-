@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <title>Salgados brasileiros para festas em Mafra | Há Festa</title>
+  <meta name="description" content="Coxinhas, kibes, risoles, pão de queijo, brigadeiros e bolos de festa por encomenda em Mafra. Diga quantas pessoas são, veja o preço e envie o pedido pelo WhatsApp.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7A0C2E">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_PT">
+  <meta property="og:title" content="Há festa? Tem coxinha.">
+  <meta property="og:description" content="Salgados brasileiros e docinhos de festa, por encomenda em Mafra.">
+  <meta property="og:image" content="img/partilha.jpg">
+  <link rel="icon" href="img/icone.png" type="image/png">
+  <link rel="apple-touch-icon" href="img/icone.png">
+  <link rel="preload" href="fontes/sansita-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontes/asap-variavel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("anima")</script>
+</head>
+<body>
+  <a class="saltar" href="#salgados">Saltar para os produtos</a>
+
+  <!--
+    Tudo o que muda no negócio está escrito aqui, em texto normal:
+    preços (dentro de <strong>), regras (data-regra), contactos e localidades.
+    O app.js lê estes valores da página, por isso basta mudá-los uma vez, aqui.
+  -->
+
+  <header class="cabecalho">
+    <a class="marca" href="#inicio">Há Festa</a>
+    <nav aria-label="Secções do site">
+      <a href="#salgados">Salgados</a>
+      <a href="#doces">Doces</a>
+      <a href="#bolo">Bolo</a>
+      <a href="#encomendar">Encomendar</a>
+      <a href="#entregas">Entregas</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <a class="cabecalho-contacto" href="https://wa.me/351000000000" target="_blank" rel="noopener">WhatsApp</a>
+  </header>
+
+  <main>
+    <section class="topo" id="inicio">
+      <h1>Há festa? <span>Tem coxinha.</span></h1>
+
+      <div class="mesa">
+        <div class="mesa-pano" id="mesa">
+          <a class="travessa" href="#p-esfihas" tabindex="-1" aria-label="Esfiha de carne" data-de="esfihas" data-lado="n" style="--x:-0.794;--y:-1.294"><img class="cena-final" src="img/esfihas-480.webp" srcset="img/esfihas-480.webp 480w, img/esfihas-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-risoles" tabindex="-1" aria-label="Risoles de carne" data-de="risoles" data-lado="n" style="--x:0.588;--y:-1.088"><img class="cena-final" src="img/risoles-480.webp" srcset="img/risoles-480.webp 480w, img/risoles-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-beijinhos" tabindex="-1" aria-label="Beijinho" data-de="beijinhos" data-lado="n" style="--x:-0.235;--y:-0.735"><img class="cena-final" src="img/beijinhos-480.webp" srcset="img/beijinhos-480.webp 480w, img/beijinhos-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-empadinhas" tabindex="-1" aria-label="Empadinha de frango" data-de="empadinhas" data-lado="n" style="--x:-1.118;--y:-0.5"><img class="cena-final" src="img/empadinhas-480.webp" srcset="img/empadinhas-480.webp 480w, img/empadinhas-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-brigadeiros" tabindex="-1" aria-label="Brigadeiro" data-de="brigadeiros" data-lado="e" style="--x:0.794;--y:-0.294"><img class="cena-final" src="img/brigadeiros-480.webp" srcset="img/brigadeiros-480.webp 480w, img/brigadeiros-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa cena" href="#p-coxinhas" tabindex="-1" aria-label="Coxinha de frango" data-de="coxinhas" data-lado="e" data-cena="coxinhas" style="--x:0;--y:0"><img class="cena-final" src="img/coxinhas-480.webp" srcset="img/coxinhas-480.webp 480w, img/coxinhas-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" fetchpriority="high" decoding="async"></a>
+          <a class="travessa" href="#p-paesqueijo" tabindex="-1" aria-label="Pão de queijo" data-de="paesqueijo" data-lado="s" data-fora style="--x:-1.647;--y:0.176"><img class="cena-final" src="img/paesqueijo-480.webp" srcset="img/paesqueijo-480.webp 480w, img/paesqueijo-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-bolinhas" tabindex="-1" aria-label="Bolinha de queijo" data-de="bolinhas" data-lado="s" style="--x:-0.794;--y:0.294"><img class="cena-final" src="img/bolinhas-480.webp" srcset="img/bolinhas-480.webp 480w, img/bolinhas-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-bichosdepe" tabindex="-1" aria-label="Bicho-de-pé" data-de="bichosdepe" data-lado="e" style="--x:1.118;--y:0.5"><img class="cena-final" src="img/bichosdepe-480.webp" srcset="img/bichosdepe-480.webp 480w, img/bichosdepe-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-kibes" tabindex="-1" aria-label="Kibe" data-de="kibes" data-lado="s" style="--x:0.235;--y:0.735"><img class="cena-final" src="img/kibes-480.webp" srcset="img/kibes-480.webp 480w, img/kibes-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-cajuzinhos" tabindex="-1" aria-label="Cajuzinho" data-de="cajuzinhos" data-lado="s" style="--x:-0.588;--y:1.088"><img class="cena-final" src="img/cajuzinhos-480.webp" srcset="img/cajuzinhos-480.webp 480w, img/cajuzinhos-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+          <a class="travessa" href="#p-enroladinhos" tabindex="-1" aria-label="Enroladinho de salsicha" data-de="enroladinhos" data-lado="s" data-fora style="--x:0.324;--y:1.471"><img class="cena-final" src="img/enroladinhos-480.webp" srcset="img/enroladinhos-480.webp 480w, img/enroladinhos-960.webp 960w" sizes="(min-width: 1000px) 24vw, 46vw" width="960" height="960" alt="" decoding="async"></a>
+        </div>
+      </div>
+
+      <div class="topo-texto">
+        <p class="topo-sub">Salgados brasileiros e docinhos de festa, por encomenda em Mafra.</p>
+
+        <div class="renda">
+          <form class="contas-festa" id="calc" aria-label="Quanto encomendar">
+            <div class="calc-linha">
+              <label for="calc-pessoas">Somos</label>
+              <span class="calc-num">
+                <button type="button" id="calc-menos" aria-label="Menos cinco pessoas">−</button>
+                <input id="calc-pessoas" name="pessoas" type="number" inputmode="numeric" min="4" max="500" value="20" aria-describedby="calc-nota">
+                <button type="button" id="calc-mais" aria-label="Mais cinco pessoas">+</button>
+              </span>
+              <span>pessoas</span>
+            </div>
+            <fieldset class="calc-modo">
+              <legend class="so-leitor">Vai haver almoço ou jantar?</legend>
+              <label><input type="radio" name="modo" value="petisco" id="calc-petisco" checked><span>Sem refeição</span></label>
+              <label><input type="radio" name="modo" value="refeicao" id="calc-refeicao"><span>Com refeição</span></label>
+            </fieldset>
+            <p class="calc-resultado" id="calc-resultado">Contas feitas: <strong>250 salgados</strong> e <strong>100 docinhos</strong>, cerca de <strong>218&nbsp;€</strong>.</p>
+            <button class="botao" type="submit" id="calc-juntar">Pôr na encomenda</button>
+            <p class="calc-nota" id="calc-nota">É só uma sugestão. Depois muda o que quiser.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="ementa ementa--salgados" id="salgados" aria-labelledby="t-salgados">
+      <div class="ementa-topo">
+        <h2 id="t-salgados">Salgados</h2>
+        <p>Preços por 25 unidades, em tamanho de festa.</p>
+      </div>
+      <ul class="toalha">
+        <li class="prato" id="p-coxinhas" data-id="coxinhas" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/coxinhas-480.webp" srcset="img/coxinhas-480.webp 480w, img/coxinhas-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de coxinhas de frango dispostas em roda">
+          <div class="prato-texto">
+            <h3>Coxinha de frango</h3>
+            <p class="prato-desc">Massa macia, frango desfiado e crosta panada.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>14,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="coxinhas-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Coxinha de frango">
+                  <button class="qtd-menos" type="button" id="coxinhas-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="coxinhas-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-kibes" data-id="kibes" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/kibes-480.webp" srcset="img/kibes-480.webp 480w, img/kibes-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de kibes em fila">
+          <div class="prato-texto">
+            <h3>Kibe</h3>
+            <p class="prato-desc">Carne picada, trigo e hortelã. Estaladiço por fora.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>14,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="kibes-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Kibe">
+                  <button class="qtd-menos" type="button" id="kibes-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="kibes-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-bolinhas" data-id="bolinhas" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/bolinhas-480.webp" srcset="img/bolinhas-480.webp 480w, img/bolinhas-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Pirâmide de bolinhas de queijo numa travessa">
+          <div class="prato-texto">
+            <h3>Bolinha de queijo</h3>
+            <p class="prato-desc">Panada por fora, queijo derretido por dentro.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>14,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="bolinhas-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Bolinha de queijo">
+                  <button class="qtd-menos" type="button" id="bolinhas-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="bolinhas-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-risoles" data-id="risoles" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/risoles-480.webp" srcset="img/risoles-480.webp 480w, img/risoles-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Duas filas de risoles panados numa travessa">
+          <div class="prato-texto">
+            <h3>Risoles de carne</h3>
+            <p class="prato-desc">Meias-luas panadas com recheio de carne.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>14,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="risoles-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Risoles de carne">
+                  <button class="qtd-menos" type="button" id="risoles-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="risoles-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-empadinhas" data-id="empadinhas" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/empadinhas-480.webp" srcset="img/empadinhas-480.webp 480w, img/empadinhas-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de empadinhas douradas">
+          <div class="prato-texto">
+            <h3>Empadinha de frango</h3>
+            <p class="prato-desc">Massa que se desfaz, recheio cremoso de frango.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>17,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="empadinhas-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Empadinha de frango">
+                  <button class="qtd-menos" type="button" id="empadinhas-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="empadinhas-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-esfihas" data-id="esfihas" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/esfihas-480.webp" srcset="img/esfihas-480.webp 480w, img/esfihas-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de esfihas abertas de carne">
+          <div class="prato-texto">
+            <h3>Esfiha de carne</h3>
+            <p class="prato-desc">Aberta, com carne, tomate e salsa.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>17,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="esfihas-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Esfiha de carne">
+                  <button class="qtd-menos" type="button" id="esfihas-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="esfihas-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-enroladinhos" data-id="enroladinhos" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/enroladinhos-480.webp" srcset="img/enroladinhos-480.webp 480w, img/enroladinhos-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de enroladinhos de salsicha">
+          <div class="prato-texto">
+            <h3>Enroladinho de salsicha</h3>
+            <p class="prato-desc">Salsicha enrolada em massa de pão dourada.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>14,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="enroladinhos-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Enroladinho de salsicha">
+                  <button class="qtd-menos" type="button" id="enroladinhos-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="enroladinhos-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-paesqueijo" data-id="paesqueijo" data-grupo="salgados" data-lote="25">
+          <img class="prato-foto" src="img/paesqueijo-480.webp" srcset="img/paesqueijo-480.webp 480w, img/paesqueijo-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Pães de queijo empilhados numa travessa">
+          <div class="prato-texto">
+            <h3>Pão de queijo</h3>
+            <p class="prato-desc">De polvilho: dourado por fora, elástico por dentro.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>12,50 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="paesqueijo-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Pão de queijo">
+                  <button class="qtd-menos" type="button" id="paesqueijo-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="paesqueijo-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="ementa ementa--doces" id="doces" aria-labelledby="t-doces">
+      <div class="ementa-topo">
+        <h2 id="t-doces">Doces</h2>
+        <p>Preços por 25 unidades. Cupcakes e mousses, por 6.</p>
+      </div>
+      <ul class="toalha">
+        <li class="prato" id="p-brigadeiros" data-id="brigadeiros" data-grupo="docinhos" data-lote="25">
+          <img class="prato-foto" src="img/brigadeiros-480.webp" srcset="img/brigadeiros-480.webp 480w, img/brigadeiros-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de brigadeiros em forminhas encarnadas">
+          <div class="prato-texto">
+            <h3>Brigadeiro</h3>
+            <p class="prato-desc">Chocolate e granulado, na forminha.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>18,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="brigadeiros-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Brigadeiro">
+                  <button class="qtd-menos" type="button" id="brigadeiros-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="brigadeiros-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-beijinhos" data-id="beijinhos" data-grupo="docinhos" data-lote="25">
+          <img class="prato-foto" src="img/beijinhos-480.webp" srcset="img/beijinhos-480.webp 480w, img/beijinhos-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de beijinhos de coco com cravinho">
+          <div class="prato-texto">
+            <h3>Beijinho</h3>
+            <p class="prato-desc">Coco, com o cravinho em cima.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>18,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="beijinhos-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Beijinho">
+                  <button class="qtd-menos" type="button" id="beijinhos-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="beijinhos-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-cajuzinhos" data-id="cajuzinhos" data-grupo="docinhos" data-lote="25">
+          <img class="prato-foto" src="img/cajuzinhos-480.webp" srcset="img/cajuzinhos-480.webp 480w, img/cajuzinhos-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de cajuzinhos de amendoim">
+          <div class="prato-texto">
+            <h3>Cajuzinho</h3>
+            <p class="prato-desc">Amendoim e açúcar, com meio amendoim no topo.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>18,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="cajuzinhos-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Cajuzinho">
+                  <button class="qtd-menos" type="button" id="cajuzinhos-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="cajuzinhos-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-bichosdepe" data-id="bichosdepe" data-grupo="docinhos" data-lote="25">
+          <img class="prato-foto" src="img/bichosdepe-480.webp" srcset="img/bichosdepe-480.webp 480w, img/bichosdepe-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Travessa de docinhos cor-de-rosa envoltos em açúcar">
+          <div class="prato-texto">
+            <h3>Bicho-de-pé</h3>
+            <p class="prato-desc">O brigadeiro de morango, cor-de-rosa.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>18,00 €</strong> <span>25 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="bichosdepe-juntar">Juntar 25</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Bicho-de-pé">
+                  <button class="qtd-menos" type="button" id="bichosdepe-menos" aria-label="Tirar 25">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="bichosdepe-mais" aria-label="Juntar mais 25">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-cupcakes" data-id="cupcakes" data-grupo="doces" data-lote="6">
+          <img class="prato-foto" src="img/cupcakes-480.webp" srcset="img/cupcakes-480.webp 480w, img/cupcakes-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Sete cupcakes com cobertura branca, rosa e de chocolate">
+          <div class="prato-texto">
+            <h3>Cupcakes</h3>
+            <p class="prato-desc">De baunilha ou chocolate, com cobertura e confetis.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>12,00 €</strong> <span>6 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="cupcakes-juntar">Juntar 6</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Cupcakes">
+                  <button class="qtd-menos" type="button" id="cupcakes-menos" aria-label="Tirar 6">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="cupcakes-mais" aria-label="Juntar mais 6">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-mousses" data-id="mousses" data-grupo="doces" data-lote="6">
+          <img class="prato-foto" src="img/mousses-480.webp" srcset="img/mousses-480.webp 480w, img/mousses-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Copinhos de mousse de chocolate com framboesa">
+          <div class="prato-texto">
+            <h3>Mousse de chocolate</h3>
+            <p class="prato-desc">Em copinho, com natas e framboesa.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>15,00 €</strong> <span>6 unidades</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="mousses-juntar">Juntar 6</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Mousse de chocolate">
+                  <button class="qtd-menos" type="button" id="mousses-menos" aria-label="Tirar 6">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="mousses-mais" aria-label="Juntar mais 6">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="bolo" id="bolo" aria-labelledby="t-bolo">
+      <div class="bolo-foto cena" data-cena="bolo">
+        <img class="cena-final" src="img/bolo-720.webp" srcset="img/bolo-720.webp 720w, img/bolo-1300.webp 1300w" sizes="(min-width: 1000px) 50vw, 100vw" width="1300" height="1300" loading="lazy" decoding="async" alt="Bolo de festa cor-de-rosa com calda de frutos vermelhos, morangos e cinco velas acesas">
+        <span class="chamas" aria-hidden="true"><i style="--x:0.3816;--y:0.1723;--n:0"></i><i style="--x:0.4405;--y:0.1636;--n:1"></i><i style="--x:0.5149;--y:0.1623;--n:2"></i><i style="--x:0.5850;--y:0.1676;--n:3"></i><i style="--x:0.6350;--y:0.1791;--n:4"></i></span>
+      </div>
+      <div class="bolo-texto">
+        <h2 id="t-bolo">E o bolo?</h2>
+        <p>Fazemos por medida. Diga-nos para quantas pessoas é, o sabor e o tema, e respondemos com o preço antes de confirmar.</p>
+        <form class="bolo-form" id="bolo-form">
+          <p class="campo campo--curto">
+            <label for="bolo-pessoas">Pessoas</label>
+            <input id="bolo-pessoas" name="pessoas" type="number" inputmode="numeric" min="4" max="500" placeholder="20">
+          </p>
+          <p class="campo">
+            <label for="bolo-sabor">Sabor</label>
+            <input id="bolo-sabor" name="sabor" type="text" autocomplete="off" placeholder="Chocolate, morango…">
+          </p>
+          <p class="campo campo--largo">
+            <label for="bolo-tema">Tema ou frase no bolo</label>
+            <input id="bolo-tema" name="tema" type="text" autocomplete="off" placeholder="Parabéns, Inês">
+          </p>
+          <a class="botao botao--gema" id="bolo-enviar" href="https://wa.me/351000000000" target="_blank" rel="noopener">Pedir preço do bolo no WhatsApp</a>
+        </form>
+      </div>
+    </section>
+
+    <section class="encomendar" id="encomendar" aria-labelledby="t-encomendar">
+      <div class="encomendar-foto">
+        <div class="cena" data-cena="caixa">
+          <img class="cena-final" src="img/caixa-720.webp" srcset="img/caixa-720.webp 720w, img/caixa-1200.webp 1200w" sizes="(min-width: 1000px) 50vw, 100vw" width="1200" height="1200" loading="lazy" decoding="async" alt="Caixa aberta com risoles, kibes, bolinhas de queijo e coxinhas, vista de cima">
+        </div>
+      </div>
+      <div class="encomendar-texto">
+        <h2 id="t-encomendar">Como encomendar</h2>
+        <ol class="passos">
+          <li>
+            <h3>Escolha as quantidades</h3>
+            <p>Use a conta da festa ou junte produto a produto. Aceitamos encomendas a partir de <span data-regra="minimo">15 €</span>.</p>
+          </li>
+          <li>
+            <h3>Envie pelo WhatsApp</h3>
+            <p>O pedido já vai escrito. Confirmamos a data e o total consigo.</p>
+          </li>
+          <li>
+            <h3>Receba em casa ou levante</h3>
+            <p>Encomende com pelo menos <span data-regra="horas">48 horas</span> de antecedência.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="glovo" aria-labelledby="t-glovo">
+      <h2 id="t-glovo">É para hoje?</h2>
+      <p>Para um lanche de última hora, peça na nossa loja na Glovo.</p>
+      <a class="botao" href="https://glovoapp.com/pt/pt/" target="_blank" rel="noopener">Abrir a loja na Glovo</a>
+    </section>
+
+    <section class="entregas" id="entregas" aria-labelledby="t-entregas">
+      <div class="entregas-texto">
+        <h2 id="t-entregas">Entregamos em</h2>
+        <p class="localidades" id="localidades">Mafra, Ericeira, Malveira, Venda&nbsp;do&nbsp;Pinheiro, Milharado, Igreja&nbsp;Nova e&nbsp;Santo&nbsp;Isidoro.</p>
+        <dl class="condicoes">
+          <div><dt>Entrega</dt><dd><span data-regra="entrega">3 €</span>, grátis a partir de <span data-regra="gratis">40 €</span></dd></div>
+          <div><dt>Levantamento</dt><dd>Sem custo, na morada da loja em Mafra</dd></div>
+        </dl>
+      </div>
+      <img class="entregas-foto" src="img/embrulho-480.webp" srcset="img/embrulho-480.webp 480w, img/embrulho-900.webp 900w" sizes="(min-width: 1000px) 40vw, 90vw" width="900" height="900" loading="lazy" decoding="async" alt="Caixa branca atada com cordel vermelho e branco">
+    </section>
+
+    <section class="perguntas" id="perguntas" aria-labelledby="t-perguntas">
+      <h2 id="t-perguntas">Perguntas</h2>
+      <div class="perguntas-lista">
+        <details open>
+          <summary>Quantos salgados devo contar por pessoa?</summary>
+          <p>Conte com <span data-regra="pp-petisco">12 salgados</span> por pessoa se a festa for só de salgados e doces, e com <span data-regra="pp-refeicao">6 salgados</span> se houver almoço ou jantar. De docinhos, <span data-regra="pp-doces">5 por pessoa</span>.</p>
+        </details>
+        <details>
+          <summary>Nunca provei salgados brasileiros. Por onde começo?</summary>
+          <p>Pela coxinha: é o salgado de festa mais conhecido do Brasil. Junte bolinhas de queijo, de que as crianças gostam, e brigadeiros para o fim.</p>
+        </details>
+        <details>
+          <summary>Há convidados com alergias. O que devo saber?</summary>
+          <p>Quase todos os salgados levam trigo, ovo ou leite, e o cajuzinho leva amendoim. Diga-nos a alergia antes de encomendar e indicamos-lhe os ingredientes de cada produto.</p>
+        </details>
+        <details>
+          <summary>Como se paga?</summary>
+          <p>Por MB WAY ou transferência, quando confirmarmos a encomenda.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape" id="contactos">
+    <p class="rodape-marca">Há Festa</p>
+    <div class="rodape-dados">
+      <div>
+        <h2>Falar connosco</h2>
+        <p><a href="https://wa.me/351000000000" target="_blank" rel="noopener">WhatsApp +351 000 000 000</a></p>
+        <p><a href="mailto:ola@exemplo.pt">ola@exemplo.pt</a></p>
+      </div>
+      <div>
+        <h2>Loja</h2>
+        <p>Rua por preencher, 00<br>2640-000 Mafra</p>
+        <p>Terça a domingo, das&nbsp;10h&nbsp;às&nbsp;19h</p>
+      </div>
+      <div>
+        <h2>Informação</h2>
+        <p><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></p>
+        <p>NIF 000 000 000</p>
+      </div>
+    </div>
+    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: o nome, os preços e os contactos são exemplos. O pedido segue pelo seu WhatsApp e fica guardado só no seu telemóvel ou computador.</p>
+  </footer>
+
+  <button class="pilula" id="abrir-encomenda" type="button" hidden>
+    <span>Ver encomenda</span>
+    <strong id="pilula-total">0,00 €</strong>
+  </button>
+  <p class="so-leitor" id="anuncio" role="status"></p>
+
+  <dialog class="gaveta" id="encomenda" aria-labelledby="t-encomenda">
+    <form class="gaveta-form" id="enc-form" novalidate>
+      <div class="gaveta-topo">
+        <h2 id="t-encomenda">A sua encomenda</h2>
+        <button class="gaveta-fechar" type="button" id="enc-fechar" aria-label="Fechar a encomenda">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="gaveta-corpo">
+        <p class="aviso" id="enc-aviso" role="status" hidden><span></span> <button type="button" id="enc-desfazer">Desfazer</button></p>
+        <p class="vazio" id="enc-vazio">Ainda não há nada aqui. Escolha nos <a href="#salgados" data-fecha>salgados</a> ou nos <a href="#doces" data-fecha>doces</a>.</p>
+        <ul class="linhas" id="enc-linhas"></ul>
+
+        <div class="dados" id="enc-dados">
+          <p class="campo">
+            <label for="enc-data">Data da festa</label>
+            <input id="enc-data" name="data" type="date" required aria-describedby="erro-data">
+            <span class="erro" id="erro-data"></span>
+          </p>
+          <p class="campo">
+            <label for="enc-pessoas">Número de pessoas</label>
+            <input id="enc-pessoas" name="pessoas" type="number" inputmode="numeric" min="1" max="500">
+          </p>
+          <fieldset class="campo campo--largo escolha">
+            <legend>Como recebe</legend>
+            <label><input type="radio" name="modo" value="entrega" id="enc-entrega" checked><span>Entrega</span></label>
+            <label><input type="radio" name="modo" value="levantamento" id="enc-levantamento"><span>Levanto na loja</span></label>
+          </fieldset>
+          <p class="campo campo--largo" id="campo-zona">
+            <label for="enc-zona">Localidade</label>
+            <select id="enc-zona" name="zona" aria-describedby="erro-zona"><option value="">Escolha a localidade</option></select>
+            <span class="erro" id="erro-zona"></span>
+          </p>
+          <p class="campo campo--largo">
+            <label for="enc-nome">O seu nome</label>
+            <input id="enc-nome" name="nome" type="text" autocomplete="name" required aria-describedby="erro-nome">
+            <span class="erro" id="erro-nome"></span>
+          </p>
+          <p class="campo campo--largo">
+            <label for="enc-notas">Alergias ou outras notas <span>(opcional)</span></label>
+            <textarea id="enc-notas" name="notas" rows="2"></textarea>
+          </p>
+        </div>
+      </div>
+
+      <div class="gaveta-fundo" id="enc-fundo">
+        <dl class="soma">
+          <div><dt>Produtos</dt><dd id="enc-produtos">0,00 €</dd></div>
+          <div><dt>Entrega</dt><dd id="enc-taxa">0,00 €</dd></div>
+          <div class="soma-total"><dt>Total estimado</dt><dd id="enc-total">0,00 €</dd></div>
+        </dl>
+        <p class="erro" id="erro-minimo" role="alert"></p>
+        <a class="botao botao--cheio" id="enc-enviar" href="https://wa.me/351000000000" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <button class="botao-texto" type="button" id="enc-copiar">Copiar o pedido em texto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+  <script src="cenas.js" defer></script>
+  <script src="animacao.js" defer></script>
+</body>
+</html>
