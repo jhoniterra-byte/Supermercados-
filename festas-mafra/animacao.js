@@ -80,7 +80,7 @@
     if (t >= 1) { carimbo(ctx, folha, p, L, {}); return; }
     const [cx, cy, rx, ry] = d.topo;
     const topo = abranda(prender(t / 0.42)) * 1.02;
-    const beira = abranda(prender((t - 0.3) / 0.2)) * 0.03;
+    const beira = abranda(prender((t - 0.3) / 0.2)) * 0.03 + suave(prender((t - 0.5) / 0.3)) * 0.045;
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx * L, cy * L, rx * topo * L, ry * topo * L, 0, 0, 2 * Math.PI);
@@ -109,10 +109,10 @@
   const GUIOES = {
     bolo: {
       sombras: [0.35, 0.75],
-      folga: 2,
+      folga: { calda: 2, creme: 2, morango: 2, fruta: 2, baga: 2, folha: 2, vela: 3 }, // corta um pouco por fora, para não ficar o contorno das peças no ar
       quando: (p) => ({
-        massa: [0, 0.8], calda: [0.55, 1.3], creme: [1.35 + p.ordem * 0.045, 0.42], morango: [1.8 + p.n * 0.07, 0.7], folha: [1.95 + p.n * 0.05, 0.5],
-        baga: [1.95 + p.n * 0.045, 0.6], fruta: [2.05 + p.ordem * 0.045, 0.6], vela: [2.55 + p.n * 0.09, 0.5],
+        massa: [0, 0.8], calda: [0.55, 1.3], creme: [1.3 + p.n * 0.034, 0.42], morango: [1.95 + p.n * 0.06, 0.7], folha: [2.1 + p.n * 0.06, 0.5],
+        baga: [2 + p.n * 0.04, 0.6], fruta: [2 + p.n * 0.045, 0.6], vela: [2.6 + p.n * 0.09, 0.5],
       })[p.k],
       desenhar(ctx, folha, p, t, L, d, sombras) {
         if (p.k === 'massa') {
@@ -138,10 +138,11 @@
       desenhar: (ctx, folha, p, t, L) => caiDeCima(ctx, folha, p, t, L, 0.9),
     },
     coxinhas: {
-      sombras: [0.35, 1.25],
+      sombras: [0.5, 1.3],
       deCima: true,
-      quando: (p) => (p.n < 14 ? [p.n * 0.035, 0.6] : p.n < 21 ? [0.45 + (p.n - 14) * 0.05, 0.6] : [0.95, 0.85]),
-      desenhar: (ctx, folha, p, t, L) => caiDeCima(ctx, folha, p, t, L, p.n === 21 ? 1.9 : 1),
+      // roda de fora, roda de dentro e, no fim, a do meio, que cai de mais alto
+      quando: (p) => ({ fora: [p.n * 0.03, 0.6], dentro: [0.45 + p.n * 0.045, 0.6], meio: [0.95, 0.85] })[p.k],
+      desenhar: (ctx, folha, p, t, L) => caiDeCima(ctx, folha, p, t, L, p.k === 'meio' ? 1.9 : 1),
     },
   };
 
@@ -195,9 +196,10 @@
     const fim = Math.max(...pecas.map((p) => p.inicio + p.dura));
 
     // a imagem inteira sem as peças: só as sombras e os reflexos que elas deixam à volta
-    const f = (guiao.folga || 0) / L; // corta um pouco por fora, para não ficar o contorno das peças no ar
-    const recorte = (x) => (f ? [[0, 0], [f, 0], [-f, 0], [0, f], [0, -f], [f, f], [-f, f], [f, -f], [-f, -f]] : [[0, 0]])
-      .forEach(([dx, dy]) => pecas.forEach((p) => carimbo(x, folha, p, L, { dx, dy })));
+    const recorte = (x) => pecas.forEach((p) => {
+      const f = (guiao.folga?.[p.k] || 0) / L;
+      for (const dx of f ? [0, f, -f] : [0]) for (const dy of f ? [0, f, -f] : [0]) carimbo(x, folha, p, L, { dx, dy });
+    });
     const sitios = camada(L, (x) => {
       recorte(x);
       x.globalCompositeOperation = 'source-in';

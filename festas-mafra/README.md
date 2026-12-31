@@ -27,12 +27,16 @@ O `app.js` lê os preços e as regras da página, por isso cada valor muda-se nu
 
 ## Imagens
 
-São imagens 3D provisórias. Não são fotografias, nem os produtos da loja. Para trocar uma, basta gravar por cima com o mesmo nome, em WebP com fundo transparente:
+Foram geradas com inteligência artificial no Higgsfield. Não são fotografias dos produtos da loja: convém trocá-las por fotografias reais, ou confirmar que o que se entrega é parecido. O rodapé diz "Imagens ilustrativas".
 
-- produtos: `img/<produto>-480.webp` e `-960.webp` (quadradas, vistas de cima)
+Para trocar uma, basta gravar por cima com o mesmo nome, em WebP com fundo transparente:
+
+- produtos: `img/<produto>-480.webp`, `-640.webp` e `-960.webp` (quadradas, vistas de cima)
 - bolo: `img/bolo-720.webp` e `-1300.webp`
 - caixa aberta: `img/caixa-720.webp` e `-1200.webp`
 - caixa atada: `img/embrulho-480.webp` e `-900.webp`
+
+Os originais, com 2048 px de lado, estão na conta do Higgsfield.
 
 ## Animações
 
@@ -43,37 +47,27 @@ Estão em `animacao.js`; o site funciona sem esse ficheiro. Não correm em apare
 - A caixa enche-se de salgados.
 - Ao juntar um produto, as peças saltam para a encomenda.
 
-O bolo, a caixa e as coxinhas usam peças soltas (`*-pecas.webp`, `*-pecas-base.webp`, `soltos.webp`) com as posições em `cenas.js`. Se trocar a imagem inteira de um destes três sem trocar as peças, tire o `data-cena` correspondente no `index.html`: fica a imagem parada, sem salto no fim.
+O bolo, a caixa e as coxinhas usam peças recortadas das próprias imagens (`*-pecas.webp`, `*-pecas-base.webp`, `soltos.webp`), com as posições em `cenas.js`. Se trocar a imagem inteira de um destes três sem trocar as peças, tire o `data-cena` correspondente no `index.html`: fica a imagem parada, sem salto no fim.
 
 ## Pedidos para o Higgsfield
 
-Usar a imagem atual de cada produto como referência, para manter a disposição e o ângulo.
+Para repetir uma imagem ou acrescentar um produto com o mesmo aspeto: modelo automático, 2K, formato 1:1, PNG com fundo transparente (0,75 créditos cada). Usar como referência a fotografia das coxinhas, para travessas redondas, ou a dos kibes, para as ovais. Texto, com a frase do produto no lugar indicado:
 
-Texto comum, depois da frase do produto:
+> This is the next photo of the same shoot as Image 1. Keep from Image 1 the same polished stainless-steel tray at the same size and position in the frame, the same white lace paper doily, the same straight-down camera, and the same hard sun from the upper left with short crisp shadows falling to the lower right. Take away all the food and put in its place: **[frase do produto]** Everything is in sharp focus, with true-to-life colour, natural texture and the small irregularities of food made by hand. The tray is isolated on a transparent background: only the tray and its food. No text, no logo, no hands, no cutlery, no napkins, no garnish.
 
-> Photorealistic food photograph seen exactly from above. Hard midday sun from the upper left, one shadow falling to the lower right. Homemade look: small differences in size and colour, uneven browning, a few crumbs. Keep the tray, layout, camera and framing of the reference image. Transparent background. No text, no logos, no hands, no cutlery.
-
-| Imagem | Frase do produto |
-|---|---|
-| coxinhas | Twenty-two Brazilian coxinhas, teardrop chicken croquettes with a fine golden breadcrumb crust, fanned in rings on a round stainless-steel tray with a white lace paper doily. |
-| kibes | Brazilian kibes, torpedo-shaped fried bulgur and beef croquettes, dark brown and rough, in overlapping rows on an oval steel tray with a lace doily. |
-| bolinhas | A pile of golden breaded cheese balls on a round steel tray with a lace doily. |
-| risoles | Two rows of half-moon breaded risoles with crimped edges on an oval steel tray with a lace doily. |
-| empadinhas | Small round Brazilian chicken pies with glossy egg-washed lids on a round steel tray with a lace doily. |
-| esfihas | Small open Brazilian esfihas topped with seasoned minced beef, tomato and parsley on a round steel tray with a lace doily. |
-| enroladinhos | Bite-size sausages wrapped in a spiral of golden bread dough on an oval steel tray with a lace doily. |
-| paesqueijo | A pile of round golden Brazilian cheese breads with cracked, blistered crusts on a round steel tray with a lace doily. |
-| brigadeiros | Brigadeiros covered in dark chocolate sprinkles, each in a small red paper cup, on a round steel tray. |
-| beijinhos | White coconut beijinhos, each with one clove on top, in small pink paper cups on an oval steel tray. |
-| cajuzinhos | Cajuzinhos, cashew-shaped peanut sweets rolled in sugar with half a peanut on top, in white paper cups on an oval steel tray. |
-| bichosdepe | Pink strawberry brigadeiros rolled in fine sugar, in small red paper cups on a round steel tray. |
-| cupcakes | Seven cupcakes with piped white, pink and chocolate frosting and sprinkles on a round steel tray with a lace doily. |
-| mousses | Seven small cups of chocolate mousse, each with whipped cream and one raspberry, on a round steel tray with a lace doily. |
-| caixa | An open white cardboard box with a pink and white checked lid lining, filled with neat rows of risoles, kibes, cheese balls and coxinhas. |
-| embrulho | A closed white cardboard box tied with red and white baker's twine in a bow. |
-
-O bolo é visto de frente:
-
-> Photorealistic studio photograph at eye level of a pale pink buttercream birthday cake with glossy red berry glaze dripping down the sides, piped cream, strawberries, raspberries and blueberries, five striped candles, on a polished steel cake stand with a lace doily. Soft light from the upper left. Keep the shape, proportions and framing of the reference image. Transparent background. No text, no flames.
-
-As chamas ficam de fora porque são desenhadas pelo site.
+| Imagem | Travessa | Frase do produto |
+|---|---|---|
+| coxinhas | redonda | Twenty-two coxinhas de frango in neat concentric rings with their pointed tips toward the centre: teardrop-shaped fried chicken croquettes about five centimetres long, with a plump round base, a pinched pointed tip and a crisp rough breadcrumb crust, uneven golden to amber browning. |
+| bolinhas | redonda | About thirty bolinhas de queijo, Brazilian cheese balls: round bite-size croquettes about three and a half centimetres across with a fine golden breadcrumb crust, heaped into a generous low pyramid in the middle of the tray, with some of the doily still showing around it. One ball near the top is broken open and shows white melted cheese stretching between the halves. |
+| kibes | oval | Twenty-four kibes in three neat rows that overlap slightly: Brazilian fried croquettes of bulgur wheat, minced beef and mint, shaped like small torpedoes about seven centimetres long and pointed at both ends, deep brown, with a rough crunchy surface where the wheat grains show. |
+| risoles | oval | Eighteen risoles, Brazilian fried turnovers. Each one is a plump half-moon about seven centimetres long, folded over a filling, with one straight side and one curved side whose edge is pinched shut, covered in a fine crisp breadcrumb crust fried to an even golden brown. They lie flat in two neat rows, each piece leaning slightly over the next, all curving the same way. |
+| empadinhas | redonda | Nineteen empadinhas de frango, Brazilian mini chicken pies. Each one is a small round shortcrust pie about five centimetres across with fluted sides and a closed, slightly domed pastry lid sealed around the edge, brushed with egg yolk so the lid is glossy and golden brown, a little darker in the middle, while the crumbly edge stays paler. They stand upright in neat rings, one in the centre, six around it and twelve outside, almost touching and not piled up. |
+| esfihas | redonda | Twelve esfihas abertas de carne, the small open meat flatbreads sold in Brazil. Each one is a round of soft bread dough about eight centimetres across with a puffed, golden-brown rim; the middle is covered to the rim with a thin juicy layer of cooked minced beef mixed with finely diced tomato and onion. They lie flat in neat rings, three in the centre and nine around them, close together and not piled up. |
+| enroladinhos | oval | Twenty-four enroladinhos de salsicha, Brazilian party sausage rolls. Each one is a small cocktail sausage about six centimetres long wrapped in a spiral of soft bread dough, baked and brushed with egg so the dough is puffed, glossy and golden brown, with the reddish tip of the sausage showing at both ends. They lie side by side in three neat rows, close together and not piled up. |
+| paesqueijo | redonda | About twenty-six pães de queijo, Brazilian cheese breads. Each one is a round puffed roll about four and a half centimetres across with a thin, smooth crust that is finely cracked, pale creamy yellow with uneven golden toasted patches. They are heaped into a generous low pyramid in the middle of the tray, with some of the doily still showing around it. One roll near the top is torn open and shows its stretchy, airy, pale yellow cheese crumb. |
+| brigadeiros | redonda | Thirty-seven brigadeiros, the Brazilian chocolate fudge sweets. Each one is a small ball about three centimetres across, completely covered in short dark-brown chocolate sprinkles that catch the sun, and sits in its own small fluted paper cup in deep wine red. They stand in neat rings, close together with their paper cups touching, and not piled up. |
+| beijinhos | oval | About thirty beijinhos de coco, the Brazilian coconut fudge sweets. Each one is a small ivory-white ball about three centimetres across, rolled in fine shredded coconut, with a single dried clove pressed into the top like a little star, and sits in its own small fluted paper cup in deep raspberry pink. They stand in neat staggered rows that follow the oval, close together with their paper cups touching, and not piled up. |
+| cajuzinhos | oval | About twenty-six cajuzinhos, the Brazilian peanut sweets shaped like tiny cashew fruits. Each one is a small tapered teardrop about four centimetres long, moulded by hand from sweet ground-peanut paste, light caramel brown, rolled in fine sugar that glints in the sun, with half a roasted peanut pressed into its wider end. Each lies on its side in its own small fluted white paper cup. They sit in neat staggered rows that follow the oval, close together and not piled up, most of them pointing the same way. |
+| bichosdepe | redonda | Thirty-seven bichos-de-pé, the Brazilian strawberry fudge sweets. Each one is a small ball about three centimetres across, strawberry pink all the way through, rolled in clear granulated sugar whose crystals sparkle in the sun, and sits in its own small fluted white paper cup. They stand in neat rings, close together with their paper cups touching, and not piled up. |
+| cupcakes | redonda | Seven cupcakes standing upright and seen from directly above, one in the centre and six around it, almost touching. Each cupcake is about seven centimetres across in a fluted paper case in deep wine red and carries a generous swirl of piped buttercream made with a star nozzle. The centre one has strawberry-pink cream; around it, vanilla-white and chocolate-brown swirls alternate. A few tiny coloured sugar sprinkles are scattered over the creams. |
+| mousses | redonda | Seven small round clear-glass dessert cups of chocolate mousse, seen from directly above, one in the centre and six around it, almost touching. Each cup is about seven centimetres across and filled almost to the rim with airy dark chocolate mousse whose surface shows tiny bubbles. On top of each sits one small rosette of whipped cream, one fresh raspberry leaning against it and a few curls of dark chocolate. |
