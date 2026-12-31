@@ -9,9 +9,17 @@
 
   const pedir = () => fetch(`/api/encomenda?e=${encodeURIComponent(id)}`).then((r) => r.json()).catch(() => ({}));
 
-  function dizer(titulo, nota) {
+  // números para ditar ao telefone: não se partem em duas linhas
+  function inteiro(texto) {
+    const s = document.createElement('span');
+    s.className = 'inteiro';
+    s.textContent = texto;
+    return s;
+  }
+
+  function dizer(titulo, ...nota) {
     $('titulo').textContent = titulo;
-    $('nota').textContent = nota;
+    $('nota').replaceChildren(...nota);
     document.title = `${titulo.replace(/[.…]$/, '')} | Há Festa`;
   }
 
@@ -29,7 +37,7 @@
     const div = document.createElement('div');
     const dt = document.createElement('dt');
     dt.textContent = nome;
-    div.append(dt, ...valores.map((v) => { const dd = document.createElement('dd'); dd.textContent = v; return dd; }));
+    div.append(dt, ...valores.map((v) => { const dd = document.createElement('dd'); dd.append(...[v].flat()); return dd; }));
     $('dados').append(div);
     $('dados').hidden = false;
   }
@@ -47,11 +55,11 @@
 
   function paga(e) {
     esvaziar();
-    dizer('Está encomendado.', `Recebemos o pagamento de ${euro(e.total)}. O número da encomenda é ${e.codigo}. Guarde esta página como comprovativo.`);
+    dizer('Está encomendado.', `Recebemos o pagamento de ${euro(e.total)}. O número da encomenda é `, inteiro(e.codigo), '. Guarde esta página como comprovativo.');
     const dia = textoDia(e.dia);
     linha('Quando', `${dia[0].toUpperCase()}${dia.slice(1)}, às ${textoHora(e.hora)}`);
     if (e.modo === 'entrega') linha('Entregamos em', `${e.morada}, ${e.localidade}`); else linha('Levanta em', e.loja);
-    linha('Em nome de', `${e.nome}, ${textoTelefone(e.telefone)}`);
+    linha('Em nome de', [`${e.nome}, `, inteiro(textoTelefone(e.telefone))]);
     linha('Encomendou', ...e.linhas.map((l) => `${l.qtd} × ${l.nome}`));
     botao('Falar connosco no WhatsApp', conversa(e));
     botao('Voltar ao site', 'index.html', 'botao-texto');

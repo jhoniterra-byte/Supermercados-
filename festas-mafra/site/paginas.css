@@ -1,5 +1,7 @@
 /* Há Festa: confirmação, condições e página do negócio */
 
+.inteiro { white-space: nowrap; }
+
 .livro-aviso:focus { outline: none; }
 
 /* Confirmação */

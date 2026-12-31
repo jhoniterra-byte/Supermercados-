@@ -56,7 +56,7 @@
         el('ul', {}, ...e.linhas.map((l) => el('li', { textContent: `${l.qtd} × ${l.nome}` }))),
         e.notas && el('p', { className: 'pedido-notas', textContent: e.notas }),
         el('p', { className: 'pedido-onde', textContent: e.modo === 'entrega' ? `Entregar em ${e.morada}, ${e.localidade}` : 'Levanta na loja' }),
-        el('p', { className: 'pedido-conta', textContent: `Pagou ${euro(e.total)}. Encomenda ${e.codigo}${e.recibo ? `, pagamento ${e.recibo} na SumUp` : ''}.` }),
+        el('p', { className: 'pedido-conta' }, `Pagou ${euro(e.total)}. Encomenda `, el('span', { className: 'inteiro', textContent: e.codigo }), `${e.recibo ? `, pagamento ${e.recibo} na SumUp` : ''}.`),
         el('div', { className: 'pedido-botoes' },
           !concluida && botao('Concluir', () => mudar('concluir', e, `A encomenda de ${e.nome} passou para as concluídas.`)),
           concluida && botao('Voltar a pôr por entregar', () => mudar('repor', e, `A encomenda de ${e.nome} voltou às que estão por entregar.`), 'botao-texto'),
