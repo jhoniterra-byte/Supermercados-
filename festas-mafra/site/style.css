@@ -38,6 +38,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
+.inteiro { white-space: nowrap; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .saltar { position: absolute; left: var(--margem); top: -80px; z-index: 20; background: var(--branco); padding: 12px 18px; border-radius: 999px; }
 .saltar:focus { top: 12px; }
@@ -232,6 +233,23 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 }
 .chamas i::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 58%; width: 900%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 200 110 / .36), rgb(255 190 90 / .1) 45%, transparent); }
 .sopro { position: absolute; left: 24%; top: 8%; width: 52%; height: 56%; border: 0; border-radius: 40px; background: none; -webkit-tap-highlight-color: transparent; }
+.bolo-mostra { position: relative; min-width: 0; }
+.bolo-parar { position: absolute; z-index: 1; right: var(--margem); margin-top: -34px; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .14); color: inherit; }
+.bolo-parar:hover { background: rgb(255 255 255 / .26); }
+.bolo-parar::before { content: ""; display: block; width: 14px; height: 16px; margin: auto; background: linear-gradient(90deg, currentColor 36%, transparent 36% 64%, currentColor 64%); }
+.bolo-parar.parado::before { width: 15px; translate: 2px 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bolo-lista { position: relative; display: flex; gap: 4px; margin-top: 34px; padding: 6px calc(var(--margem) - 8px) 26px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bolo-lista::-webkit-scrollbar { display: none; }
+.bolo-opcao { flex: none; width: 104px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.bolo-opcao img { display: block; width: 76px; height: 76px; margin: 0 auto 7px; padding: 5px; border-radius: 50%; background: rgb(255 255 255 / .1); box-shadow: 0 0 0 3px transparent; transition: box-shadow .2s, background-color .2s; }
+.bolo-opcao:hover img { background: rgb(255 255 255 / .2); }
+.bolo-opcao[aria-current="true"] img { box-shadow: 0 0 0 3px var(--gema); }
+.bolo-opcao[aria-pressed="true"] { font-weight: 700; }
+.bolo-opcao[aria-pressed="true"] img { background: var(--gema); }
+@media (min-width: 700px) {
+  .bolo-lista { flex-wrap: wrap; justify-content: center; gap: 16px 2px; padding-inline: var(--margem) 12px; overflow: visible; }
+  .bolo-opcao { width: 92px; padding: 0 3px; }
+}
 .bolo-texto { padding: 0 var(--margem) 64px; position: relative; }
 .bolo-texto > p { margin-top: 18px; font-size: 19px; max-width: 32em; text-wrap: pretty; }
 .bolo :focus-visible { outline-color: var(--gema); }
@@ -569,7 +587,8 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .extras-lista--bebidas .qtd { justify-self: start; margin-top: 12px; }
 
   .bolo { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; min-height: 660px; }
-  .bolo-foto { width: 112%; margin: -2% -4% -6% -8%; }
+  .bolo-foto { width: 94%; margin: 0 auto -5%; }
+  .bolo-lista { margin-top: 12px; }
   .bolo-texto { padding: 72px var(--margem) 72px 0; }
 
   .encomendar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

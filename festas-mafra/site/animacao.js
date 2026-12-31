@@ -146,19 +146,29 @@
     },
   };
 
+  // os outros bolos: a massa, a decoração de cima e as velas
+  GUIOES.bolos = {
+    sombras: [0.3, 0.6],
+    folga: { creme: 2, roda: 2, fruta: 2, vela: 3 },
+    quando: (p) => ({ massa: [0, 0.7], creme: [0.5 + p.n * 0.034, 0.42], roda: [0.5 + p.n * 0.042, 0.6], fruta: [0.95 + p.n * 0.035, 0.6], vela: [1.5 + p.n * 0.08, 0.5] })[p.k],
+    desenhar: GUIOES.bolo.desenhar,
+  };
+  const guiaoDe = (nome) => GUIOES[nome] || GUIOES.bolos;
+
   /* ---------- Montar uma cena por cima da imagem ---------- */
-  async function preparar(el) {
-    const nome = el.dataset.cena;
-    const final = $('.cena-final', el);
+  const cenaDe = new WeakMap(); // a última cena preparada para cada elemento, enquanto não acaba
+
+  async function preparar(el, nome = el.dataset.cena, final = $('.cena-final', el)) {
     final.loading = 'eager';
-    const [base, folha] = await Promise.all([imagem(`img/${nome}-pecas-base.webp`), imagem(`img/${nome}-pecas.webp`), final.decode()]);
+    const prato = nome.startsWith('bolo') ? 'bolo' : nome; // os bolos usam todos o mesmo prato
+    const [base, folha] = await Promise.all([imagem(`img/${prato}-pecas-base.webp`), imagem(`img/${nome}-pecas.webp`), final.decode()]);
     const ordens = {};
     const ys = window.CENAS[nome].pecas.map((p) => p[3]);
     const y0 = Math.min(...ys), y1 = Math.max(...ys);
     const pecas = window.CENAS[nome].pecas.map(([k, n, x, y, w, h, sx, sy, sw, sh]) => {
       ordens[k] = (ordens[k] ?? -1) + 1;
       const p = { k, n, x, y, w, h, sx, sy, sw, sh, ordem: ordens[k], linha: (y - y0) / (y1 - y0) };
-      [p.inicio, p.dura] = GUIOES[nome].quando(p);
+      [p.inicio, p.dura] = guiaoDe(nome).quando(p);
       return p;
     });
     base.className = 'cena-base';
@@ -168,7 +178,10 @@
 
   function esvaziar(c) {
     c.el.prepend(c.base, c.tela);
+    c.el.classList.remove('montado');
     c.el.classList.add('a-montar');
+    c.acabou = new Promise((k) => { c.acabar = k; });
+    cenaDe.set(c.el, c);
   }
 
   function camada(L, desenhar) {
@@ -179,17 +192,20 @@
   }
 
   const DESFECHO = 0.35; // passagem das peças para a imagem inteira
+  const tamanho = (el) => Math.min(1300, Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1)));
 
   function montar(c) {
     const { el, base, folha, final, pecas, tela } = c;
-    const guiao = GUIOES[c.nome];
-    const dados = window.CENAS[c.nome];
+    const guiao = guiaoDe(c.nome);
+    const dados = { prato: window.CENAS.bolo.prato, ...window.CENAS[c.nome] };
     const ctx = tela.getContext('2d');
-    const L = Math.min(1300, Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1)));
+    const L = tamanho(el);
     const acabar = () => {
       el.classList.replace('a-montar', 'montado');
       base.remove();
       tela.remove();
+      cenaDe.delete(el);
+      c.acabar();
     };
     if (!L) { acabar(); return; } // escondida neste ecrã
     tela.width = tela.height = L;
@@ -268,7 +284,7 @@
       }
       for (const [p, t] of noAr) guiao.desenhar(ctx, folha, p, t, L, dados, sombras);
       passarPara(final, suave(prender((s - fim) / DESFECHO)));
-      if (s < fim + DESFECHO) requestAnimationFrame(quadro);
+      if (s < fim + DESFECHO && !c.saltar) requestAnimationFrame(quadro);
       else acabar();
     };
     requestAnimationFrame(quadro);
@@ -289,13 +305,10 @@
       perto.disconnect();
       try {
         const cena = await preparar(el);
-        if (aVista(el) > 0.35) return; // já está a ser visto inteiro: não se desfaz à frente da pessoa
+        if (aVista(el) > 0.35 || el.dataset.mexida || cena.nome !== el.dataset.cena) return; // já está a ser visto inteiro, ou já se trocou: não se desfaz à frente da pessoa
         esvaziar(cena);
-        const meio = new IntersectionObserver((es) => {
-          if (!es.some((e) => e.isIntersecting)) return;
-          meio.disconnect();
-          montar(cena);
-        }, { threshold: 0.42 });
+        cena.comecar = () => { meio.disconnect(); cena.comecar = null; montar(cena); };
+        const meio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) cena.comecar?.(); }, { threshold: 0.42 });
         meio.observe(el);
       } catch { /* sem as peças fica a imagem inteira */ }
     };
@@ -306,6 +319,100 @@
   const cenas = $$('.cena[data-cena]:not(.travessa)').map(agendar);
   const poupar = navigator.connection?.saveData;
   if (!poupar) addEventListener('load', () => setTimeout(() => cenas.forEach((c) => c()), 2500));
+
+  /* ---------- Bolos: trocam-se no mesmo prato ---------- */
+  const lista = $('.bolo-lista');
+  if (lista) {
+    const el = $('.bolo-foto');
+    const final = $('.cena-final', el);
+    let pedido = null; // o último bolo que se pediu
+    let aTrocar = false;
+
+    const vestir = (img, { dataset }) => {
+      img.sizes = final.sizes;
+      img.srcset = `img/${dataset.bolo}-720.webp 720w, img/${dataset.bolo}-1300.webp 1300w`;
+      img.src = `img/${dataset.bolo}-720.webp`;
+      img.alt = dataset.alt;
+      return img;
+    };
+
+    // o bolo que está no prato sobe e desaparece
+    async function levantar(c) {
+      const L = tamanho(el);
+      c.tela.width = c.tela.height = L;
+      c.pecas.forEach((p) => carimbo(c.tela.getContext('2d'), c.folha, p, L, {}));
+      el.prepend(c.base, c.tela);
+      el.classList.remove('montado');
+      el.classList.add('a-montar');
+      await c.tela.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-15%) rotate(-3deg)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.5, 0, .85, .4)', fill: 'forwards' }).finished;
+      c.tela.remove();
+    }
+
+    async function trocar(botao) {
+      pedido = botao;
+      if (aTrocar) { const c = cenaDe.get(el); if (c) c.saltar = true; return; } // o que se está a montar acaba já
+      aTrocar = true;
+      el.dataset.mexida = 'sim';
+      while (pedido && pedido.dataset.bolo !== el.dataset.cena) {
+        const este = pedido;
+        let velha;
+        try {
+          const c = cenaDe.get(el); // ainda a montar, ou à espera de ficar à vista
+          if (c) { c.saltar = true; c.comecar?.(); await c.acabou; }
+          let nova;
+          [velha, nova] = await Promise.all([preparar(el).catch(() => null), preparar(el, este.dataset.bolo, vestir(new Image(), este))]);
+          if (pedido !== este) continue; // entretanto pediu-se outro
+          $('.chamas', el).classList.remove('sopradas');
+          if (velha) await levantar(velha);
+          vestir(final, este);
+          el.dataset.cena = este.dataset.bolo;
+          await final.decode();
+          nova.final = final;
+          esvaziar(nova);
+          velha?.base.remove();
+          montar(nova);
+          await nova.acabou;
+        } catch { // sem as peças, muda só a fotografia
+          await vestir(new Image(), este).decode().catch(() => {});
+          velha?.base.remove();
+          velha?.tela.remove();
+          vestir(final, este);
+          el.dataset.cena = este.dataset.bolo;
+          el.classList.replace('a-montar', 'montado');
+        }
+      }
+      aTrocar = false;
+    }
+    document.addEventListener('bolo:mostrar', (e) => { e.preventDefault(); trocar(e.detail); });
+
+    // enquanto ninguém mexe, os bolos vão passando; o botão para-os e volta a pô-los a andar
+    if (!navigator.connection?.saveData) {
+      const parar = document.createElement('button');
+      parar.type = 'button';
+      parar.className = 'bolo-parar';
+      let aPassar;
+      const passar = (sim) => {
+        aPassar = sim;
+        parar.classList.toggle('parado', !sim);
+        parar.setAttribute('aria-label', sim ? 'Parar de passar os bolos' : 'Passar os bolos um a um');
+      };
+      passar(true);
+      parar.addEventListener('click', () => passar(!aPassar));
+      lista.before(parar);
+      lista.addEventListener('pointerdown', () => passar(false));
+      lista.addEventListener('click', () => passar(false));
+      $('#bolo-form').addEventListener('focusin', () => passar(false));
+
+      let descanso = 0;
+      setInterval(() => {
+        if (!aPassar || aTrocar || document.hidden || cenaDe.has(el) || aVista(el) < 0.55) { descanso = 0; return; }
+        descanso += 0.4;
+        if (descanso < 3.2) return;
+        descanso = 0;
+        document.dispatchEvent(new Event('bolo:passar'));
+      }, 400);
+    }
+  }
 
   /* ---------- Topo: pôr a mesa ---------- */
   {

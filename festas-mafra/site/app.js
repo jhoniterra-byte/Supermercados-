@@ -238,11 +238,40 @@
     $('#bolo-mais').disabled = kg === BOLO.max;
     $('#bolo-juntar').textContent = comBolo ? 'Ver encomenda' : 'Juntar à encomenda';
     $('#bolo-tirar').hidden = !comBolo;
+    OPCOES.forEach((o) => o.botao.setAttribute('aria-pressed', String(o === escolhido())));
   }
 
   function erroBolo(texto) {
     $('#erro-bolo').textContent = texto;
     if (texto) $('#bolo-sabor').setAttribute('aria-invalid', 'true'); else $('#bolo-sabor').removeAttribute('aria-invalid');
+  }
+
+  // os bolos da fotografia: tocar num mostra-o e escreve o sabor, se a pessoa não tiver escrito outro
+  const OPCOES = $$('.bolo-opcao').map((botao) => ({ botao, sabor: botao.textContent.trim() }));
+  const escolhido = () => OPCOES.find((o) => o.sabor === valor('#bolo-sabor'));
+
+  function mostrarBolo({ botao }) {
+    OPCOES.forEach((o) => { if (o.botao === botao) botao.setAttribute('aria-current', 'true'); else o.botao.removeAttribute('aria-current'); });
+    const lista = botao.parentElement;
+    lista.scrollTo({ left: botao.offsetLeft - (lista.clientWidth - botao.offsetWidth) / 2, behavior: calmo.matches ? 'auto' : 'smooth' });
+    // com animações, é a animacao.js que troca o bolo no prato
+    if (!document.dispatchEvent(new CustomEvent('bolo:mostrar', { cancelable: true, detail: botao }))) return;
+    const foto = $('.bolo-foto .cena-final');
+    const vestir = (img) => Object.assign(img, { sizes: foto.sizes, srcset: foto.srcset.replace(/bolo[a-z-]*(?=-\d)/g, botao.dataset.bolo), src: `img/${botao.dataset.bolo}-720.webp`, alt: botao.dataset.alt });
+    if (foto.closest('.cena').dataset.cena === botao.dataset.bolo) return;
+    foto.closest('.cena').dataset.cena = botao.dataset.bolo;
+    if (!foto.naturalWidth) { vestir(foto); return; } // ainda não se via nenhuma
+    // só troca depois de a nova estar carregada, e se entretanto não se pediu outra
+    vestir(new Image()).decode().catch(() => {}).then(() => { if (botao.hasAttribute('aria-current')) vestir(foto); });
+  }
+
+  function escolherBolo(opcao) {
+    mostrarBolo(opcao);
+    if (valor('#bolo-sabor') && !escolhido()) return;
+    $('#bolo-sabor').value = opcao.sabor;
+    erroBolo('');
+    mudouBolo();
+    $('#anuncio').textContent = `Sabor do bolo: ${opcao.sabor}.`;
   }
 
   function mudouBolo() {
@@ -264,6 +293,11 @@
   }
 
   if (BOLO) {
+    OPCOES.forEach((o) => o.botao.addEventListener('click', () => escolherBolo(o)));
+    document.addEventListener('bolo:passar', () => { // a vez do seguinte, sem mexer no sabor
+      const agora = OPCOES.findIndex((o) => o.botao.hasAttribute('aria-current'));
+      mostrarBolo(OPCOES[(agora + 1) % OPCOES.length]);
+    });
     const [menos, mais] = [$('#bolo-menos'), $('#bolo-mais')];
     menos.addEventListener('click', () => { pesar(-1); if (menos.disabled) mais.focus(); });
     mais.addEventListener('click', () => { pesar(1); if (mais.disabled) menos.focus(); });
@@ -316,7 +350,7 @@
 
   function linhaDoBolo(l) {
     const minimo = kg === BOLO.min; // daqui para baixo não há bolo
-    const li = fazerLinha({ ...l, nome: 'Bolo', id: 'linha-bolo' }, $('.bolo-foto .cena-final').getAttribute('src'), peso(kg), peso(BOLO.passo), (passo) => (minimo && passo < 0 ? tirarBolo() : pesar(passo)));
+    const li = fazerLinha({ ...l, nome: 'Bolo', id: 'linha-bolo' }, `img/${(escolhido() || OPCOES[0]).botao.dataset.bolo}-mini.webp`, peso(kg), peso(BOLO.passo), (passo) => (minimo && passo < 0 ? tirarBolo() : pesar(passo)));
     if (minimo) $('#linha-bolo-menos', li).setAttribute('aria-label', 'Tirar o bolo');
     return comConteudo(li, l, 'Mudar o bolo', () => {
       fechar();
@@ -517,6 +551,7 @@
       $('#bolo-sabor').value = escrito(b.sabor, 100);
       $('#bolo-tema').value = escrito(b.tema, 200);
       comBolo = Boolean(g.bolo) && temSabor();
+      mostrarBolo(escolhido() || OPCOES[0]);
     }
     pendente = g.pendente;
     if (g.pessoas) campoPessoas.value = limitar(Number(g.pessoas) || 20, 4, 500);

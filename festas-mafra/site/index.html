@@ -567,13 +567,24 @@
     </section>
 
     <section class="bolo" id="bolo" data-min="1" data-max="10" data-passo="0.5" aria-labelledby="t-bolo">
-      <div class="bolo-foto cena" data-cena="bolo">
-        <img class="cena-final" src="img/bolo-720.webp" srcset="img/bolo-720.webp 720w, img/bolo-1300.webp 1300w" sizes="(min-width: 1000px) 50vw, 100vw" width="1300" height="1300" loading="lazy" decoding="async" alt="Bolo de festa cor-de-rosa com calda de frutos vermelhos, morangos e cinco velas acesas">
-        <span class="chamas" aria-hidden="true"><i style="--x:0.3751;--y:0.1282;--n:0"></i><i style="--x:0.4273;--y:0.1128;--n:1"></i><i style="--x:0.5009;--y:0.1029;--n:2"></i><i style="--x:0.5709;--y:0.1116;--n:3"></i><i style="--x:0.6204;--y:0.1278;--n:4"></i></span>
+      <div class="bolo-mostra">
+        <div class="bolo-foto cena" data-cena="bolo">
+          <img class="cena-final" src="img/bolo-720.webp" srcset="img/bolo-720.webp 720w, img/bolo-1300.webp 1300w" sizes="(min-width: 1000px) 50vw, 100vw" width="1300" height="1300" loading="lazy" decoding="async" alt="Bolo de festa cor-de-rosa com calda de frutos vermelhos, morangos e cinco velas acesas">
+          <span class="chamas" aria-hidden="true"><i style="--x:0.3751;--y:0.1282;--n:0"></i><i style="--x:0.4273;--y:0.1128;--n:1"></i><i style="--x:0.5009;--y:0.1029;--n:2"></i><i style="--x:0.5709;--y:0.1116;--n:3"></i><i style="--x:0.6204;--y:0.1278;--n:4"></i></span>
+        </div>
+        <div class="bolo-lista" role="group" aria-label="Bolos à escolha">
+          <button type="button" class="bolo-opcao" data-bolo="bolo" data-alt="Bolo de festa cor-de-rosa com calda de frutos vermelhos, morangos e cinco velas acesas" aria-pressed="false" aria-current="true"><img src="img/bolo-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Frutos vermelhos</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-brigadeiro" data-alt="Bolo de chocolate coberto de granulado, com brigadeiros à volta e cinco velas acesas" aria-pressed="false"><img src="img/bolo-brigadeiro-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Chocolate e brigadeiro</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-morango" data-alt="Bolo de natas com morangos por cima e à volta, e cinco velas acesas" aria-pressed="false"><img src="img/bolo-morango-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Morango e natas</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-ananas" data-alt="Bolo branco coberto de coco, com ananás e cerejas por cima e cinco velas acesas" aria-pressed="false"><img src="img/bolo-ananas-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Ananás e coco</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-floresta" data-alt="Bolo floresta negra, com raspas de chocolate, natas, cerejas e cinco velas acesas" aria-pressed="false"><img src="img/bolo-floresta-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Floresta negra</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-doce" data-alt="Bolo de doce de leite com calda a escorrer, nozes por cima e cinco velas acesas" aria-pressed="false"><img src="img/bolo-doce-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Doce de leite e nozes</span></button>
+          <button type="button" class="bolo-opcao" data-bolo="bolo-confetis" data-alt="Bolo branco com confetis às cores, rosetas em tons claros e cinco velas acesas" aria-pressed="false"><img src="img/bolo-confetis-mini.webp" width="184" height="184" loading="lazy" decoding="async" alt=""><span>Baunilha e confetis</span></button>
+        </div>
       </div>
       <div class="bolo-texto">
         <h2 id="t-bolo">E o bolo?</h2>
-        <p>Fazemos por medida, a <strong><span data-regra="bolo">25 €</span> o quilo</strong>. Escolha o peso e diga-nos como o quer.</p>
+        <p>Fazemos por medida, a <strong><span data-regra="bolo">25 €</span> o quilo</strong>. Escolha um destes bolos ou <span class="inteiro">diga-nos</span> como quer o seu.</p>
         <form class="bolo-form" id="bolo-form" novalidate>
           <div class="bolo-peso">
             <span class="bolo-peso-nome" id="bolo-peso-nome">Peso</span>
@@ -684,7 +695,7 @@
             <div data-alergenios="bichosdepe"><dt>Bichos-de-pé</dt><dd>leite</dd></div>
             <div data-alergenios="cupcakes"><dt>Cupcakes</dt><dd>trigo, leite, ovo, soja</dd></div>
             <div data-alergenios="mousses"><dt>Mousse de chocolate</dt><dd>leite, ovo, soja</dd></div>
-            <div data-alergenios="bolo"><dt>Bolo de festa</dt><dd>trigo, leite, ovo, soja e o que o recheio levar</dd></div>
+            <div data-alergenios="bolo"><dt>Bolo de festa</dt><dd>trigo, leite, ovo, soja e o que o recheio levar, como nozes</dd></div>
           </dl>
         </details>
         <details>

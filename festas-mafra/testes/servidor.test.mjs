@@ -489,6 +489,19 @@ describe('regras', () => {
     assert.equal(frase, regras.seguidos(ementa.sabores.map((s) => regras.minuscula(s.nome))));
   });
 
+  test('cada bolo à escolha tem as suas imagens e sabe montar-se', () => {
+    const opcoes = parse(pagina('index')).querySelectorAll('.bolo-opcao');
+    const cenas = readFileSync(new URL('../site/cenas.js', import.meta.url), 'utf8');
+    assert.ok(opcoes.length > 5);
+    assert.equal(new Set(opcoes.map((o) => o.text.trim())).size, opcoes.length);
+    for (const o of opcoes) {
+      const id = o.getAttribute('data-bolo');
+      assert.ok(o.getAttribute('data-alt').length > 20, id);
+      for (const f of ['mini', '720', '1300', 'pecas']) assert.ok(readFileSync(new URL(`../site/img/${id}-${f}.webp`, import.meta.url)).length > 1000, `${id}-${f}`);
+      assert.ok(cenas.includes(`"${id}":{"pecas":[["massa"`), id);
+    }
+  });
+
   test('as caixas podem levar kibes e risoles', () => {
     const nomes = Object.fromEntries(ementa.sabores.map((s) => [s.id, s.nome]));
     assert.equal(nomes.kibe, 'Kibes');

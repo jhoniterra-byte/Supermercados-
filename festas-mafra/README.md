@@ -110,6 +110,8 @@ Para acrescentar outro produto, copiar um que já exista e mudar o `id`, o `data
 
 Quem encomenda escolhe o peso e escreve o sabor (obrigatório), o tema e o que mais quiser. O bolo segue com o resto da encomenda e paga-se no site; o que se escreveu aparece na confirmação, na página do negócio e no email. Cada encomenda leva um bolo: para dois, escolhe-se o peso dos dois e explica-se nos pedidos. O formulário da página é o próprio bolo, por isso o que se muda nele muda-se logo na encomenda.
 
+Por baixo da fotografia há sete bolos à escolha. Tocar num mostra-o e escreve o sabor, a não ser que a pessoa já tenha escrito outro. Para tirar um, apagar o seu botão `.bolo-opcao` no `index.html`. Para acrescentar um, copiar um botão, mudar o nome, o `data-bolo` e o `data-alt` (a descrição, para quem não vê), e juntar quatro imagens: `img/<data-bolo>-720.webp`, `-1300.webp`, `-mini.webp` e `-pecas.webp`, com as posições das peças em `cenas.js`. O `npm test` diz o que faltar. Sem as peças o bolo aparece na mesma, mas não se monta.
+
 ## Valores que mudam em dois sítios
 
 Três coisas acompanham os preços à mão: a frase "Contas feitas" no topo e o preço do bolo de 2 kg, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
@@ -134,7 +136,7 @@ Para trocar uma, basta gravar por cima com o mesmo nome, em WebP com fundo trans
 - peças para montar: `img/mini-<sabor>.webp`, `img/mini-<sabor>-g.webp` e `img/taca-<molho>.webp` (460 px)
 - molhos: `img/molho-<sabor>.webp` (600 px)
 - bebidas: `img/bebida-<nome>.webp` (360 px)
-- bolo: `img/bolo-720.webp` e `-1300.webp`
+- bolos: `img/bolo-720.webp` e `-1300.webp`, e o mesmo para `bolo-brigadeiro`, `bolo-morango`, `bolo-ananas`, `bolo-floresta`, `bolo-doce` e `bolo-confetis`; as miniaturas acabam em `-mini.webp`
 - caixa aberta: `img/caixa-720.webp` e `-1200.webp`
 - caixa atada: `img/embrulho-480.webp` e `-900.webp`
 
@@ -148,6 +150,7 @@ Estão em `animacao.js`; o site funciona sem esse ficheiro. Não correm em apare
 
 - As travessas chegam à mesa e as coxinhas caem na delas.
 - O bolo monta-se quando aparece no ecrã. Tocar nas velas apaga-as.
+- Os sete bolos passam um a um no mesmo prato: o que lá está sobe e o seguinte monta-se. Param quando se escolhe um, quando se começa a preencher o formulário ou no botão de parar.
 - A caixa enche-se de salgados.
 - Ao montar uma caixa, cada salgado voa da lista para o seu lugar.
 - Ao juntar um produto ou uma caixa, as peças saltam para a encomenda.
@@ -202,3 +205,9 @@ As outras duas são os kibes e os risoles. Para acrescentar um salgado que já e
 > This is the next photo of the same shoot as Images 1 and 2, with the same straight-down camera and the same hard sun from the upper left modelling each piece. Five of the risoles from the tray in Image 1 have been taken off the tray and laid out one by one in a single horizontal row, spaced like the snacks in Image 2, so that each can be cut out on its own. There is a wide empty gap, almost as wide as a piece, between them: no piece touches or overlaps another. The five pieces are exactly the same food as in Image 1: plump Brazilian risoles, folded over a filling into a half-moon, completely covered in a fine sandy breadcrumb crust fried to an even golden orange-brown. The crust runs smoothly over the whole piece right to its rim; the curved edge is simply pressed shut, a thin smooth seam with only faint finger marks. Each one stands upright in the frame like a letter D turned around: the curved side on the left, the straight side on the right, one tip at the top and one tip at the bottom. Each piece is as tall in the frame as one of the coxinhas in the top row of Image 2. Each of the five is slightly different from its neighbours in outline, browning and crumb, as food made by hand is. Everything is in sharp focus, with true-to-life colour, natural texture and the small irregularities of food made by hand. The snacks are isolated on a transparent background: only the five risoles. No tray, no doily, no plate, no paper, no cast shadows on the ground, no text, no logo, no other objects.
 
 Nos kibes, a única referência foi a fotografia dos salgados soltos e a frase da fila foi *five mini kibes, Brazilian fried croquettes of bulgur wheat, minced beef and mint. Each one is a small plump torpedo about four centimetres long, standing upright in the frame, widest in the middle and pointed at both ends, deep reddish brown, with a rough crunchy surface where the wheat grains show*. As peças foram depois reduzidas até ficarem da altura de uma coxinha.
+
+Os seis bolos novos são o primeiro com outra massa e outra decoração. O modelo muda só o que se pede, por isso o prato e as velas ficam no mesmo sítio, ao pixel, e os bolos podem trocar-se com uma animação. A referência é a fotografia do primeiro bolo, e o pedido é sempre este, com a descrição de cada um:
+
+> Edit Image 1: replace the pink cake and all its decoration with another birthday cake, *[the cake]*. The new cake is real food made by hand in a good neighbourhood bakery, with small irregularities, true-to-life colour, natural texture and sharp focus. It has exactly the same height, the same width and the same position as the pink one. Keep unchanged: the five candles with their spiral stripes and dark wicks, standing in exactly the same places and rising to exactly the same height; the white lace paper doily; the steel cake stand; their exact size and position in the frame; the camera angle; the light direction; and the transparent background. No flames, no text, no other objects.
+
+Depois pede-se cada bolo sem a decoração de cima, com o próprio bolo como referência: *Edit Image 1: take away the five candles and [the decoration on top]. The top of the cake is now only [the plain covering], one even surface that reaches right to the edge. Keep unchanged: [everything else]*. A diferença entre as duas fotografias são as peças que caem na animação.
