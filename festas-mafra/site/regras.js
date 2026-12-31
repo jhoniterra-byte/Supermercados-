@@ -61,7 +61,7 @@
     const regras = {
       minimo: centimos(escrito('minimo')),
       entrega: centimos(escrito('entrega')),
-      gratis: centimos(escrito('gratis')),
+      gratis: escrito('gratis') ? centimos(escrito('gratis')) : Infinity, // opcional: sem ele, a entrega paga-se sempre
       horas: inteiro(escrito('horas')),
       abre: minutos(escrito('abre')),
       fecha: minutos(escrito('fecha')),

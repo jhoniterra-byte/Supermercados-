@@ -316,6 +316,10 @@
   const campo = (nome) => $(`#enc-${nome}`);
   const dados = () => ({ ...Object.fromEntries(CAMPOS.map((c) => [c, campo(c).value])), modo: modo(), itens, caixas });
 
+  if (EMENTA.localidades.length === 1) { // só há uma: vem escolhida
+    campo('localidade').replaceChildren();
+    $('#ajuda-localidade span').textContent = `Só entregamos em ${EMENTA.localidades[0]}. Mora noutro sítio?`;
+  }
   campo('localidade').append(...EMENTA.localidades.map((l) => new Option(l, l)));
   campo('dia').min = HaFesta.primeiroDia(EMENTA);
   campo('dia').max = HaFesta.ultimoDia();
@@ -465,7 +469,12 @@
   if (d.modo === 'levantamento') $('#enc-levantamento').checked = true;
   if (d.dia) campo('dia').value = d.dia;
   encherHoras();
-  CAMPOS.forEach((c) => { if (d[c]) campo(c).value = d[c]; });
+  CAMPOS.forEach((c) => {
+    if (!d[c]) return;
+    const antes = campo(c).value;
+    campo(c).value = d[c];
+    if (!campo(c).value) campo(c).value = antes; // uma localidade que entretanto saiu da lista
+  });
   Object.entries(recordar('bolo') || {}).forEach(([nome, v]) => { $(`#bolo-${nome}`).value = v; });
   pedidoBolo();
   carregar();

@@ -1,6 +1,7 @@
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { parse } from 'node-html-parser';
 import { ligarArquivo, ligarEmail, ligarSumUp } from './duplos.mjs';
 import { lerEmenta, regras } from '../servidor/ementa.mjs';
 import { arrumar } from '../servidor/pagamento.mjs';
@@ -52,7 +53,7 @@ const somar = ({ itens, caixas, modo }) => {
   return soma + (modo === 'entrega' && soma < ementa.regras.gratis ? ementa.regras.entrega : 0);
 };
 const pedido = (mudar = {}) => {
-  const p = { nome: 'Maria Silva', telefone: '912 345 678', dia, hora: '15:00', modo: 'entrega', localidade: ementa.localidades[1], morada: 'Rua das Flores, 12', notas: 'Sem amendoim', itens: { [produto.id]: 2 }, caixas: [], ...mudar };
+  const p = { nome: 'Maria Silva', telefone: '912 345 678', dia, hora: '15:00', modo: 'entrega', localidade: ementa.localidades.at(-1), morada: 'Rua das Flores, 12', notas: 'Sem amendoim', itens: { [produto.id]: 2 }, caixas: [], ...mudar };
   return { total: somar(p), ...p };
 };
 const enviar = (funcao, caminho, corpo, cabecalhos = {}) => funcao(new Request(SITE + caminho, {
@@ -110,7 +111,8 @@ describe('abrir o pagamento', () => {
     const mista = { [outroSabor.id]: caixa.passo, [sabor.id]: caixa.salgados - caixa.passo };
     const r = await encomendar({ itens: {}, caixas: [cheia(caixa, { qtd: 2, salgados: mista }), cheia(caixa), cheia(outraCaixa, { molhos: { [outroMolho.id]: outraCaixa.molhos } })] });
     assert.equal(r.estado, 200);
-    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), caixa.preco * 3 + outraCaixa.preco);
+    const soma = caixa.preco * 3 + outraCaixa.preco;
+    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), soma + (soma < ementa.regras.gratis ? ementa.regras.entrega : 0));
     const { encomenda: e } = await ler(r.id);
     assert.deepEqual(e.linhas, [
       { id: caixa.id, nome: caixa.nome, qtd: 2, total: caixa.preco * 2, salgados: [{ nome: sabor.nome, qtd: caixa.salgados - caixa.passo }, { nome: outroSabor.nome, qtd: caixa.passo }], molhos: [{ nome: molho.nome, qtd: caixa.molhos }] },
@@ -382,11 +384,41 @@ describe('regras', () => {
     assert.equal(regras.telefone('+55 (11) 98765-4321'), '+5511987654321');
     for (const t of ['812345678', '91234567', '+351812345678', 'abc', '']) assert.equal(regras.telefone(t), null);
   });
-  test('as condições de venda têm o telefone e a morada da página inicial', () => {
+  const pagina = (nome) => readFileSync(new URL(`../site/${nome}.html`, import.meta.url), 'utf8');
+
+  test('as condições de venda têm os contactos, a morada e o NIF da página inicial', () => {
     const { whatsapp, loja } = lerEmenta();
-    const condicoes = readFileSync(new URL('../site/condicoes.html', import.meta.url), 'utf8');
-    assert.ok(condicoes.includes(whatsapp.replace('https://wa.me/', 'tel:+')), whatsapp);
-    assert.ok(condicoes.includes(loja), loja);
+    const inicial = parse(pagina('index'));
+    const condicoes = parse(pagina('condicoes'));
+    const email = inicial.querySelector('footer a[href^="mailto:"]')?.getAttribute('href') ?? 'sem email';
+    const nif = inicial.querySelector('#nif')?.text ?? 'sem NIF';
+    for (const ligacao of [whatsapp.replace('https://wa.me/', 'tel:+'), email]) assert.ok(condicoes.querySelector(`a[href="${ligacao}"]`), ligacao);
+    for (const escrito of [loja, nif]) assert.ok(condicoes.text.includes(escrito), escrito);
+    const [controlo, ...resto] = nif.replace(/\D/g, '').split('').map(Number).reverse(); // o último algarismo confirma os outros
+    const sobra = resto.reduce((s, n, i) => s + n * (i + 2), 0) % 11;
+    assert.equal(resto.length, 8);
+    assert.equal(controlo, sobra < 2 ? 0 : 11 - sobra);
+  });
+
+  test('se a página não disser a partir de quanto é grátis, a entrega paga-se sempre', () => {
+    const html = pagina('index').replace(/<span data-regra="gratis">.*?<\/span>/g, '');
+    const entrega = (h) => { const e = regras.lerPagina(parse(h)); return [regras.contas({ itens: { [produto.id]: 100 }, caixas: [] }, 'entrega', e).entrega, e.regras.entrega]; };
+    const [paga, taxa] = entrega(html);
+    assert.ok(taxa > 0);
+    assert.equal(paga, taxa);
+    assert.equal(entrega(html.replace('</body>', '<span data-regra="gratis">40 €</span></body>'))[0], 0);
+  });
+
+  test('cada produto de comer está uma vez na lista de alergénios', () => {
+    const lista = parse(pagina('index')).querySelectorAll('[data-alergenios]').flatMap((el) => el.getAttribute('data-alergenios').split(' '));
+    const comida = [...ementa.produtos.filter((p) => !['caixas', 'bebidas'].includes(p.grupo)), ...ementa.sabores].map((p) => p.id);
+    assert.deepEqual(lista.sort(), comida.sort());
+  });
+
+  test('o site não abre com dados por preencher ou por confirmar', () => {
+    const paginas = ['index', 'condicoes', 'obrigado', 'encomendas'].map(pagina);
+    const falta = paginas.flatMap((p) => p.match(/por preencher|por confirmar|em preparação/gi) ?? []);
+    assert.ok(paginas[0].includes('class="faixa"') || !falta.length, `falta: ${falta.join(', ')}`);
   });
 
   test('o aviso de site em teste está em todo o lado ou em lado nenhum', () => {

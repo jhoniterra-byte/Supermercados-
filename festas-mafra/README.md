@@ -16,7 +16,7 @@ Enquanto está em teste, o site diz no cimo de cada página que as encomendas n�
 2. apagar `X-Robots-Tag` do primeiro bloco de `netlify.toml` (os das páginas de encomendas ficam);
 3. publicar outra vez.
 
-O `npm test` falha se só uma parte disto for feita.
+O `npm test` falha se só uma parte disto for feita, ou se o site abrir com alguma coisa "por preencher" ou "por confirmar".
 
 ## Pôr a funcionar
 
@@ -50,28 +50,43 @@ Se a SumUp responder `checkout_payments_not_allowed`, é preciso pedir-lhe que l
 
 ## Antes de abrir ao público
 
-As caixas, os molhos e as bebidas têm os nomes e os preços da loja Crunch & Dip na Glovo, lidos a 31 de dezembro de 2026. Os salgados por sabor, os docinhos e as outras sobremesas ainda têm preços de exemplo.
+As caixas, os molhos e as bebidas têm os nomes e os preços da loja Crunch & Dip na Glovo, lidos a 31 de dezembro de 2026. Os salgados por sabor, os docinhos e as outras sobremesas têm preços escolhidos nesse dia a partir do mercado (ver "De onde vêm os preços").
 
 Os preços, as regras, o horário e as localidades estão só em `site/index.html`, em texto normal. A página e o servidor leem-nos de lá, por isso o valor cobrado é sempre o que o cliente vê.
 
 | O quê | O que lá está agora | Onde |
 |---|---|---|
-| WhatsApp | 935 700 946 | as cinco ligações `wa.me/351935700946`, o número escrito no rodapé e `condicoes.html` |
-| Morada | Rua Nossa Senhora da Paz, Mafra. Faltam o número da porta e o código postal | rodapé (`#loja`) e `condicoes.html` |
-| Dias e horas para entregar ou levantar | segunda a sábado, das 9h às 19h: confirmar | rodapé, valores com `data-regra` |
-| Email e NIF | por preencher | rodapé; o NIF também em `condicoes.html` |
-| Nome legal de quem vende | por preencher | `condicoes.html`, "Quem vende" |
-| Mudar ou cancelar | grátis até 48 horas antes | "Perguntas" e `condicoes.html`: confirmar |
-| Preços dos salgados por sabor e dos doces | exemplos | dentro de `<strong>` em cada produto |
+| WhatsApp | 935 700 946 | as seis ligações `wa.me/351935700946`, o número escrito no rodapé e `condicoes.html` |
+| Morada | Rua Nossa Senhora da Paz, 5A, Mafra. **Falta o código postal** | rodapé (`#loja`) e `condicoes.html` |
+| Dias e horas para entregar ou levantar | segunda a sábado, das 9h às 19h | rodapé, valores com `data-regra` |
+| Email e NIF | preenchidos | rodapé (`#nif`) e `condicoes.html` |
+| Nome legal de quem vende | **por preencher** | `condicoes.html`, "Quem vende" |
+| Mudar ou cancelar | grátis até 48 horas antes | "Perguntas" e `condicoes.html` |
+| Preços dos salgados por sabor e dos doces | escolhidos a partir do mercado | dentro de `<strong>` em cada produto |
 | Embalagem e saco | não se cobram (na Glovo são 0,37 € e 0,10 €) | se quiser cobrá-los, somar ao preço das caixas |
-| Mínimo sem caixas, taxa, entrega grátis, antecedência | 15 €, 3 €, 40 €, 48 horas | valores com `data-regra` |
+| Mínimo sem caixas, entrega, antecedência | 15 €, 0,49 €, 48 horas | valores com `data-regra`. Para oferecer a entrega a partir de certo valor, escrever ao lado dela `, grátis a partir de <span data-regra="gratis">40 €</span>` |
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
-| Localidades | 7 | `#localidades` (a lista da encomenda vem daqui) |
-| Alergénios | texto geral | "Perguntas": confirmar com os ingredientes reais |
+| Localidades | Mafra | `#localidades`, separadas por vírgulas (a lista da encomenda vem daqui). A entrega custa o mesmo em todas |
+| Alergénios | uma lista por produto, com o que estas receitas costumam levar: **confirmar com os ingredientes reais e os rótulos** | "Perguntas", linhas com `data-alergenios` |
 | Selo "Powered by Netlify" | aparece no canto de baixo, por o plano ser gratuito. O botão da encomenda sobe para não ficar tapado | desliga-se em *Project configuration → General*, [de graça nas contas criadas até 29 de outubro de 2026](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) |
 | Limite do plano gratuito | [300 créditos por mês](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), gastos por visitas e publicações. Se acabarem, o site para até ao mês seguinte | ver o consumo na conta da Netlify antes de abrir |
 | Avisos "Site em teste" e "Site em preparação" | visíveis | cimo das páginas (ver "Em teste e aberto ao público") e rodapé: apagar no fim |
 | Imagem das partilhas | `img/partilha.jpg` | `og:image`: precisa do endereço completo (`https://…/img/partilha.jpg`) |
+
+## De onde vêm os preços
+
+A entrega é a taxa que a Glovo mostrava na página da loja a 31 de dezembro de 2026, às 15h21, sem morada: 0,49 €. A Glovo só a mostra para Mafra, por isso as outras localidades saíram da lista.
+
+Os preços que não estão na Glovo escolheram-se no mesmo dia, por comparação. Uma travessa de 25 salgados tem de custar menos do que a Box Amigos (13,90 €), que leva 25 e três molhos.
+
+| Produto | Preço | Comparação |
+|---|---|---|
+| 25 coxinhas, kibes, bolinhas, risoles ou enroladinhos | 12 € | Pitty Salgados, Mafra, na Glovo: 25 por 14 €, 50 por 26 €, 100 por 50 €. [Meu Brasil Salgados](https://glovoapp.com/en/pt/lisboa/stores/meu-brasil-salgados), Lisboa: 100 por 36 €. [Uber Eats, Santarém](https://www.ubereats.com/pt-en/store/salgados-portugal/1ssAygXmRfi-2462wGQs1A): 50 por 25 €, 100 por 35 € |
+| 25 empadinhas ou esfihas | 16 € | Mini empadas: [24 por 15,90 €](https://www.chefpanda.pt/produto/empadas-de-galinha/), [0,85 € cada](https://gudilicious.pt/loja/product/mini-empanadas-de-galinha/), [0,50 € cada](https://fornodecarnaxide.pt/produto/mini-empadas-de-galinha/). Não se encontraram preços de mini esfihas em Portugal |
+| 25 pães de queijo | 11 € | Mini, congelados: [24 por 8,50 €](https://paodequeijodutra.pt/). Mini, prontos: [20 € o quilo](https://docealto.pt/pao-em-miniatura/2943-84807-pao-de-queijo-mini-kg.html) |
+| 25 docinhos | 18 € | [Salgados Lisboa](https://www.salgadoslisboa.pt/sobremesas), Loures: 50 por 30 €, 100 por 55 €. [Brigadês](https://www.brigadesoficial.pt/loja/Brigadeiros-de-Festa-50-un-p408732587): 50 por 55 € |
+| 6 cupcakes | 16 € | [2,80 € cada](https://ruivalente.pt/en/products/cupcake), [6 por 21 €](https://www.cakery.pt/en/product-page/cupcakes-6-unid-sortidos) |
+| 6 mousses | 15 € | [2,60 € cada](https://docealto.pt/sobremesas-frescas/2310-mousse-de-chocolate-un.html), [12 por 32,90 €](https://www.chefpanda.pt/p/mousse-de-chocolate/) |
 
 ## Caixas à escolha
 
