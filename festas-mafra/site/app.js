@@ -5,7 +5,7 @@
 
   const $ = (s, raiz = document) => raiz.querySelector(s);
   const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
-  const { euro, textoDia, textoHora, textoTelefone, MAX_LOTES } = HaFesta;
+  const { euro, minuscula, seguidos, textoDia, textoHora, textoTelefone, completar, conteudo, MAX_LOTES, MAX_CAIXAS } = HaFesta;
   const inteiros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const euroCerto = (c) => inteiros.format(c / 100);
   const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -38,23 +38,23 @@
   const PRODUTO = Object.fromEntries(PRODUTOS.map((p) => [p.id, p]));
   const doGrupo = (grupo) => PRODUTOS.filter((p) => p.grupo === grupo);
   const CAIXAS = doGrupo('caixas').sort((a, b) => b.salgados - a.salgados); // da maior para a mais pequena
-  const MOLHOS = doGrupo('molhos');
   const porPessoa = (nome) => parseInt($(`[data-regra="pp-${nome}"]`).textContent, 10);
 
   /* ---------- Estado, guardado só neste aparelho ---------- */
-  const CHAVE = 'ha-festa';
-  let itens = {};
+  const CHAVE = 'ha-festa-2';
+  let itens = {}; // produtos à parte: quantos lotes de cada um
+  let caixas = []; // caixas montadas: { tipo, qtd, salgados: { sabor: quantos }, molhos: { molho: quantos } }
   let pendente; // encomenda que foi para pagamento e ainda não se sabe se ficou paga
   const lerGuardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } };
   const guardar = () => {
-    try { localStorage.setItem(CHAVE, JSON.stringify({ itens, pendente, pessoas: pessoasCalc(), modo: modoCalc() })); } catch { /* sem armazenamento: a encomenda dura até fechar a página */ }
+    try { localStorage.setItem(CHAVE, JSON.stringify({ itens, caixas, pendente, pessoas: pessoasCalc(), modo: modoCalc() })); } catch { /* sem armazenamento: a encomenda dura até fechar a página */ }
   };
   // o que se escreve nos formulários e os recados entre páginas duram até fechar o separador
   const lembrar = (chave, v) => { try { sessionStorage.setItem(`${CHAVE}-${chave}`, JSON.stringify(v)); } catch { /* não se lembra */ } };
   const recordar = (chave) => { try { return JSON.parse(sessionStorage.getItem(`${CHAVE}-${chave}`)); } catch { return null; } };
 
   const modo = () => ($('#enc-entrega').checked ? 'entrega' : 'levantamento');
-  const conta = () => HaFesta.contas(itens, modo(), EMENTA);
+  const conta = () => HaFesta.contas({ itens, caixas }, modo(), EMENTA);
 
   /* ---------- Conta da festa ---------- */
   const campoPessoas = $('#calc-pessoas');
@@ -68,27 +68,23 @@
     return Object.fromEntries(lista.slice(0, n).map((p, i) => [p.id, Math.floor(lotes / n) + (i < lotes % n ? 1 : 0)]));
   }
 
-  // enche com a caixa maior; o que falta vai na mais pequena que chegue
+  // enche com a caixa maior e o que falta vai na mais pequena que chegue; levam todas um pouco de tudo
   function caixasPara(salgados) {
     const [maior] = CAIXAS;
-    const escolha = { [maior.id]: Math.floor(salgados / maior.salgados) };
     const falta = salgados % maior.salgados;
-    if (falta) {
-      const { id } = CAIXAS.filter((c) => c.salgados >= falta).pop();
-      escolha[id] = (escolha[id] || 0) + 1;
-    }
-    return escolha;
+    const outra = falta && CAIXAS.filter((c) => c.salgados >= falta).pop();
+    const quantas = { [maior.id]: Math.floor(salgados / maior.salgados) };
+    if (outra) quantas[outra.id] = (quantas[outra.id] || 0) + 1;
+    return Object.entries(quantas).filter(([, qtd]) => qtd).map(([tipo, qtd]) => completar({ tipo, qtd }, EMENTA));
   }
 
   function sugestao(pessoas, modo) {
     const lotes = (n) => Math.ceil(n / 25);
-    const caixas = caixasPara(pessoas * porPessoa(modo));
     const docinhos = lotes(pessoas * porPessoa('doces'));
     const doces = repartir('docinhos', docinhos);
-    const escolha = { ...caixas, ...doces };
-    const vezes = (campo) => Object.entries(escolha).reduce((s, [id, q]) => s + q * PRODUTO[id][campo], 0);
-    const [salgados, total] = [vezes('salgados'), vezes('preco')];
-    acertarMolhos(escolha, vezes('molhos'));
+    const escolha = { itens: doces, caixas: caixasPara(pessoas * porPessoa(modo)) };
+    const salgados = escolha.caixas.reduce((s, c) => s + c.qtd * PRODUTO[c.tipo].salgados, 0);
+    const total = HaFesta.contas(escolha, 'levantamento', EMENTA).produtos;
     return { escolha, salgados, docinhos: docinhos * 25, total, mesa: Object.keys({ ...repartir('salgados', lotes(salgados)), ...doces }) };
   }
 
@@ -139,14 +135,13 @@
   let anterior = null;
   $('#calc').addEventListener('submit', (e) => {
     e.preventDefault();
-    const havia = Object.values(itens).some(Boolean);
-    anterior = havia ? { ...itens } : null;
-    itens = sugestao(pessoasCalc(), modoCalc()).escolha;
+    anterior = conta().total ? { itens, caixas } : null;
+    ({ itens, caixas } = sugestao(pessoasCalc(), modoCalc()).escolha);
     atualizar();
     abrir(`Quantidades para ${pessoasCalc()} pessoas.`);
   });
   $('#enc-desfazer').addEventListener('click', () => {
-    itens = anterior || {};
+    ({ itens, caixas } = anterior);
     anterior = null;
     $('#enc-aviso').hidden = true;
     atualizar();
@@ -154,91 +149,131 @@
   });
 
   /* ---------- Quantidades ---------- */
-  // os molhos incluídos acompanham as caixas: entram pelos sabores com menos e saem pelos que têm mais
-  function acertarMolhos(escolha, quantos) {
-    const q = (m) => escolha[m.id] || 0;
-    for (let i = 0; i < Math.abs(quantos); i += 1) {
-      const m = MOLHOS.reduce((a, b) => (quantos > 0 ? (q(b) < q(a) ? b : a) : (q(b) >= q(a) ? b : a)));
-      escolha[m.id] = limitar(q(m) + Math.sign(quantos), 0, MAX_LOTES);
-    }
-  }
+  const anunciar = (nome, quantos) => { $('#anuncio').textContent = `${nome}: ${quantos}. Produtos: ${euro(conta().produtos)}.`; };
 
   function mudar(id, passo) {
     const p = PRODUTO[id];
-    const havia = itens[id] || 0;
-    itens[id] = limitar(havia + passo, 0, MAX_LOTES);
-    acertarMolhos(itens, (itens[id] - havia) * p.molhos);
-    Object.keys(itens).forEach((i) => { if (!itens[i]) delete itens[i]; });
+    const { [id]: havia = 0, ...outros } = itens;
+    const lotes = limitar(havia + passo, 0, MAX_LOTES);
+    itens = lotes ? { ...outros, [id]: lotes } : outros;
     atualizar();
-    $('#anuncio').textContent = `${p.nome}: ${(itens[id] || 0) * p.lote}. Produtos: ${euro(conta().produtos)}.`;
+    anunciar(p.nome, lotes * p.lote);
   }
 
-  PRODUTOS.forEach((p) => {
+  // a animação leva para a encomenda o que se acabou de juntar
+  const juntou = (detail) => document.dispatchEvent(new CustomEvent('encomenda:juntou', { detail }));
+
+  PRODUTOS.filter((p) => p.grupo !== 'caixas').forEach((p) => {
     const juntar = $('.qtd-juntar', p.el);
     const foto = $('.prato-foto', p.el);
-    const somar = () => { mudar(p.id, 1); document.dispatchEvent(new CustomEvent('encomenda:juntou', { detail: { id: p.id, caixa: p.grupo === 'caixas', de: foto } })); };
+    const somar = () => { mudar(p.id, 1); juntou({ id: p.id, de: foto.getBoundingClientRect() }); };
     juntar.addEventListener('click', () => { somar(); $('.qtd-mais', p.el).focus({ preventScroll: true }); });
     $('.qtd-mais', p.el).addEventListener('click', somar);
     $('.qtd-menos', p.el).addEventListener('click', () => { mudar(p.id, -1); if (!itens[p.id]) juntar.focus({ preventScroll: true }); });
     $('.qtd', p.el).addEventListener('click', () => { foto.classList.remove('toque'); void foto.offsetWidth; foto.classList.add('toque'); });
   });
 
-  // nome, preço e − 25 +
-  function linhaHTML(p, foto) {
+  /* ---------- Caixas ---------- */
+  const montar = HaFesta.montador(EMENTA);
+  $('#caixas-sabores').textContent = seguidos(EMENTA.sabores.map((s) => minuscula(s.nome)));
+
+  // põe a caixa na linha i, ou junta-a a outra que leve exatamente o mesmo; devolve a linha onde ficou
+  const receita = (c) => JSON.stringify([c.tipo, EMENTA.sabores.map(({ id }) => c.salgados[id]), doGrupo('molhos').map(({ id }) => c.molhos[id])]);
+  function porCaixa(caixa, i) {
+    const igual = caixas.findIndex((c, j) => j !== i && receita(c) === receita(caixa));
+    if (igual < 0) caixas = [...caixas.slice(0, i), caixa, ...caixas.slice(i + 1)];
+    else caixas = caixas.map((c, j) => (j === igual ? { ...c, qtd: limitar(c.qtd + caixa.qtd, 1, MAX_LOTES) } : c)).filter((_, j) => j !== i);
+    atualizar();
+    return caixas.findIndex((c) => receita(c) === receita(caixa));
+  }
+
+  CAIXAS.forEach((p) => $(`#${p.id}-montar`).addEventListener('click', () => {
+    if (caixas.length >= MAX_CAIXAS) {
+      anterior = null;
+      abrir(`A encomenda já tem ${MAX_CAIXAS} caixas diferentes. Para mais, fale connosco pelo WhatsApp.`);
+      return;
+    }
+    montar({
+      caixa: p,
+      acabar: (feita, de) => {
+        porCaixa({ ...feita, qtd: 1 }, caixas.length);
+        anunciar(p.nome, naEncomenda(p.id));
+        juntou({ sabores: Object.keys(feita.salgados), de });
+      },
+    });
+  }));
+
+  function mudarCaixa(i) {
+    montar({
+      caixa: PRODUTO[caixas[i].tipo],
+      havia: caixas[i],
+      acabar: (feita) => $(`#caixa-${porCaixa({ ...feita, qtd: caixas[i].qtd }, i)}-mudar`).focus(),
+    });
+  }
+
+  function maisCaixas(i, passo) {
+    const { tipo, qtd } = caixas[i];
+    const quantas = limitar(qtd + passo, 0, MAX_LOTES);
+    caixas = caixas.map((c, j) => (j === i ? { ...c, qtd: quantas } : c)).filter((c) => c.qtd);
+    atualizar();
+    anunciar(PRODUTO[tipo].nome, quantas);
+  }
+
+  const naEncomenda = (tipo) => caixas.filter((c) => c.tipo === tipo).reduce((s, c) => s + c.qtd, 0);
+
+  /* ---------- Linhas da encomenda ---------- */
+  // fotografia, nome, preço e − 25 +
+  function fazerLinha({ id, nome, total }, foto, quantos, lote, mudar) {
     const li = document.createElement('li');
     li.className = 'linha';
-    li.innerHTML = `${foto ? `<img src="${foto}" width="62" height="62" alt="">` : ''}<span class="linha-nome"></span><span class="linha-preco"></span>
-      <div class="qtd-passos" role="group"><button type="button" data-passo="-1">−</button><output class="qtd-num">${(itens[p.id] || 0) * p.lote}</output><button type="button" data-passo="1">+</button></div>`;
-    $('.linha-nome', li).textContent = p.nome;
-    $('.qtd-passos', li).setAttribute('aria-label', `Quantidade de ${p.nome}`);
-    $$('button', li).forEach((b) => {
-      const passo = Number(b.dataset.passo);
-      b.id = `linha-${p.id}-${passo > 0 ? 'mais' : 'menos'}`;
-      b.setAttribute('aria-label', passo > 0 ? `Juntar mais ${p.lote}` : `Tirar ${p.lote}`);
-      b.setAttribute('aria-disabled', String(passo < 0 && !itens[p.id]));
-      b.addEventListener('click', () => {
-        mudar(p.id, passo);
-        [document.getElementById(b.id), $('#enc-linhas button'), $('#enc-fechar')].find((x) => x?.getClientRects().length).focus();
-      });
-    });
+    li.id = id;
+    li.innerHTML = `<img src="${foto}" width="62" height="62" alt=""><span class="linha-nome"></span><span class="linha-preco"></span>
+      <div class="qtd-passos" role="group"><button type="button" id="${id}-menos" aria-label="Tirar ${lote}">−</button><output class="qtd-num">${quantos}</output><button type="button" id="${id}-mais" aria-label="Juntar mais ${lote}">+</button></div>`;
+    $('.linha-nome', li).textContent = nome;
+    $('.linha-preco', li).textContent = euro(total);
+    $('.qtd-passos', li).setAttribute('aria-label', `Quantidade de ${nome}`);
+    $$('.qtd-passos button', li).forEach((b, i) => b.addEventListener('click', () => {
+      mudar(i ? 1 : -1);
+      [document.getElementById(b.id), $('#enc-linhas button'), $('#enc-fechar')].find(Boolean).focus();
+    }));
     return li;
   }
 
-  // na encomenda, os molhos aparecem todos juntos para se poderem trocar os sabores
-  function atualizarMolhos({ linhas, incluidos, porEscolher }) {
-    const pedidos = linhas.filter((l) => PRODUTO[l.id]?.grupo === 'molhos');
-    const extra = pedidos.reduce((s, l) => s + l.qtd, 0) + porEscolher - incluidos;
-    const valor = euro(pedidos.reduce((s, l) => s + l.total, 0));
-    const caixas = CAIXAS.reduce((s, c) => s + (itens[c.id] || 0), 0);
-    let nota = `${extra === 1 ? '1 molho' : `${extra} molhos`}: ${valor}.`;
-    if (incluidos) {
-      nota = `${incluidos} ${incluidos === 1 ? 'incluído' : 'incluídos'} ${caixas === 1 ? 'na caixa' : 'nas caixas'}`;
-      if (extra) nota += ` e ${extra} a mais: ${valor}.`;
-      else if (porEscolher) nota += `. Falta escolher ${porEscolher}: se não escolher, ${porEscolher === 1 ? 'vai' : 'vão'} à nossa escolha.`;
-      else nota += '. Troque os sabores como quiser.';
-    }
-    $('#enc-molhos').hidden = !incluidos && !pedidos.length;
-    $('#enc-molhos-nota').textContent = nota;
-    $('#enc-molhos-lista').replaceChildren(...MOLHOS.map((m) => linhaHTML(m)));
+  function linhaDaCaixa(l, i) {
+    const li = fazerLinha({ ...l, id: `caixa-${i}` }, PRODUTO[l.id].foto, l.qtd, 1, (passo) => maisCaixas(i, passo));
+    const mudar = document.createElement('button');
+    mudar.type = 'button';
+    mudar.id = `caixa-${i}-mudar`;
+    mudar.className = 'botao-texto';
+    mudar.textContent = 'Mudar o que leva';
+    mudar.addEventListener('click', () => mudarCaixa(i));
+    const dentro = document.createElement('div');
+    dentro.className = 'linha-dentro';
+    dentro.append(...conteudo(l).map((frase) => Object.assign(document.createElement('p'), { textContent: frase })), mudar);
+    li.append(dentro);
+    return li;
   }
 
   function atualizar() {
-    const c = conta();
-    const { linhas: ls, produtos: soma } = c;
+    const { linhas: ls, produtos: soma } = conta();
     PRODUTOS.forEach((p) => {
+      if (p.grupo === 'caixas') {
+        const n = naEncomenda(p.id);
+        $(`#${p.id}-nota`).textContent = n ? `${n} na encomenda` : 'a caixa';
+        $(`#${p.id}-montar`).textContent = n ? 'Montar outra' : 'Montar caixa';
+        return;
+      }
       p.el.classList.toggle('tem', Boolean(itens[p.id]));
       $('.qtd-num', p.el).textContent = (itens[p.id] || 0) * p.lote;
     });
     $('#abrir-encomenda').hidden = !ls.length;
     document.body.classList.toggle('com-encomenda', ls.length > 0);
     contar($('#pilula-total'), soma, euro);
-    $('#enc-linhas').replaceChildren(...ls.filter(({ id }) => PRODUTO[id] && PRODUTO[id].grupo !== 'molhos').map((l) => {
+    $('#enc-linhas').replaceChildren(...ls.map((l, i) => { // as caixas vêm primeiro, pela mesma ordem
+      if (i < caixas.length) return linhaDaCaixa(l, i);
       const p = PRODUTO[l.id];
-      const li = linhaHTML(p, p.foto);
-      $('.linha-preco', li).textContent = euro(l.total) + (p.salgados ? ` por ${l.qtd * p.salgados} salgados` : '');
-      return li;
+      return fazerLinha({ ...l, id: `linha-${p.id}` }, p.foto, l.qtd, p.lote, (passo) => mudar(p.id, passo));
     }));
-    atualizarMolhos(c);
     $('#enc-vazio').hidden = ls.length > 0;
     $('#enc-dados').hidden = !ls.length;
     $('#enc-fundo').hidden = !ls.length;
@@ -252,7 +287,7 @@
     $('#campo-localidade').hidden = $('#campo-morada').hidden = !entrega;
     $('#enc-soma').textContent = `Produtos ${euro(c.produtos)}${!entrega ? ', levanta na loja' : c.entrega ? ` + entrega ${euro(c.entrega)}` : ', entrega grátis'}`;
     if (!$('#enc-pagar').disabled) $('#enc-pagar').textContent = `Pagar ${euro(c.total)}`;
-    if (c.produtos >= EMENTA.regras.minimo) $('#erro-geral').textContent = '';
+    if (caixas.length || c.produtos >= EMENTA.regras.minimo) $('#erro-geral').textContent = '';
     $('#enc-whatsapp').href = `${EMENTA.whatsapp}?text=${encodeURIComponent(mensagem())}`;
   }
 
@@ -279,7 +314,7 @@
   /* ---------- Dados de quem encomenda ---------- */
   const CAMPOS = ['nome', 'telefone', 'dia', 'hora', 'localidade', 'morada', 'notas'];
   const campo = (nome) => $(`#enc-${nome}`);
-  const dados = () => ({ ...Object.fromEntries(CAMPOS.map((c) => [c, campo(c).value])), modo: modo(), itens });
+  const dados = () => ({ ...Object.fromEntries(CAMPOS.map((c) => [c, campo(c).value])), modo: modo(), itens, caixas });
 
   campo('localidade').append(...EMENTA.localidades.map((l) => new Option(l, l)));
   campo('dia').min = HaFesta.primeiroDia(EMENTA);
@@ -315,7 +350,7 @@
     } else if (CAMPOS.includes(nome) && e.target.value) erro(nome, '');
     if (nome === 'modo') { erro('localidade', ''); erro('morada', ''); }
     atualizarConta();
-    lembrar('dados', { ...dados(), itens: undefined });
+    lembrar('dados', { ...dados(), itens: undefined, caixas: undefined });
   });
 
   /* ---------- Pagar ---------- */
@@ -346,8 +381,8 @@
         location.assign(resposta.ir);
         return;
       }
-      if (resposta.motivo === 'precos') {
-        lembrar('recado', 'Os preços mudaram entretanto. Confirme o total antes de pagar.');
+      if (resposta.motivo === 'precos' || resposta.erros?.itens) { // esta página ficou aberta e a ementa já é outra
+        lembrar('recado', 'A ementa mudou entretanto. Confirme a encomenda antes de pagar.');
         location.reload();
         return;
       }
@@ -380,7 +415,7 @@
     const d = dados();
     const c = conta();
     const m = ['Olá! Gostava de encomendar:', ''];
-    c.linhas.forEach((l) => m.push(`• ${l.qtd} × ${l.nome}: ${l.total ? euro(l.total) : 'incluído'}`));
+    c.linhas.forEach((l) => m.push(`• ${l.qtd} × ${l.nome}: ${euro(l.total)}`, ...conteudo(l).map((frase) => `   ${frase}`)));
     m.push('', `Produtos: ${euro(c.produtos)}`);
     if (d.modo === 'entrega') m.push(`Entrega: ${c.entrega ? euro(c.entrega) : 'grátis'}`);
     m.push(`Total: ${euro(c.total)}`, '', `Nome: ${d.nome.trim()}`, `Telefone: ${textoTelefone(HaFesta.telefone(d.telefone) || d.telefone)}`);
@@ -416,7 +451,9 @@
   function carregar() {
     const g = lerGuardado();
     itens = {};
-    Object.entries(g.itens || {}).forEach(([id, q]) => { if (PRODUTO[id] && q > 0) itens[id] = limitar(Math.round(q), 1, MAX_LOTES); });
+    Object.entries(g.itens || {}).forEach(([id, q]) => { if (PRODUTO[id] && PRODUTO[id].grupo !== 'caixas' && q > 0) itens[id] = limitar(Math.round(q), 1, MAX_LOTES); });
+    // se a ementa mudou desde a última visita, o que já não existe troca-se por um pouco de tudo
+    caixas = [g.caixas].flat().filter((c) => CAIXAS.some((p) => p.id === c?.tipo)).slice(0, MAX_CAIXAS).map((c) => completar({ ...c, qtd: limitar(Math.round(c.qtd) || 1, 1, MAX_LOTES) }, EMENTA));
     pendente = g.pendente;
     if (g.pessoas) campoPessoas.value = limitar(Number(g.pessoas) || 20, 4, 500);
     if (g.modo === 'refeicao') $('#calc-refeicao').checked = true;

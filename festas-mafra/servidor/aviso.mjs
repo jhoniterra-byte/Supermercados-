@@ -4,14 +4,14 @@ import { regras } from './ementa.mjs';
 const { env } = process;
 
 export function textoDaEncomenda(e) {
-  const { euro, textoDia, textoHora, textoTelefone } = regras;
+  const { euro, textoDia, textoHora, textoTelefone, conteudo } = regras;
   return [
     `${e.nome}, ${textoTelefone(e.telefone)}`,
     `${textoDia(e.dia)}, às ${textoHora(e.hora)}`,
     e.modo === 'entrega' ? `Entregar em: ${e.morada}, ${e.localidade}` : 'Levanta na loja',
     ...(e.notas ? [`Notas: ${e.notas}`] : []),
     '',
-    ...e.linhas.map((l) => `${l.qtd} × ${l.nome}`),
+    ...e.linhas.flatMap((l) => [`${l.qtd} × ${l.nome}`, ...conteudo(l).map((c) => `   ${c}`)]),
     '',
     `Pago: ${euro(e.total)}${e.entrega ? ` (inclui ${euro(e.entrega)} de entrega)` : ''}`,
     `Encomenda ${e.codigo}${e.recibo ? `, pagamento SumUp ${e.recibo}` : ''}`,

@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const { euro, textoDia, textoHora, textoTelefone } = HaFesta;
+  const { euro, conteudo, textoDia, textoHora, textoTelefone } = HaFesta;
   const MINUTO = 60e3;
   let mostrado = ''; // o que está no ecrã, para só redesenhar quando muda
 
@@ -53,7 +53,7 @@
         el('p', { className: 'pedido-contacto' },
           el('a', { href: `tel:${e.telefone}`, textContent: textoTelefone(e.telefone) }),
           el('a', { href: `https://wa.me/${e.telefone.slice(1)}`, target: '_blank', rel: 'noopener', textContent: 'WhatsApp' })),
-        el('ul', {}, ...e.linhas.map((l) => el('li', { textContent: `${l.qtd} × ${l.nome}` }))),
+        el('ul', {}, ...e.linhas.map((l) => el('li', {}, `${l.qtd} × ${l.nome}`, ...conteudo(l).map((frase) => el('p', { textContent: frase }))))),
         e.notas && el('p', { className: 'pedido-notas', textContent: e.notas }),
         el('p', { className: 'pedido-onde', textContent: e.modo === 'entrega' ? `Entregar em ${e.morada}, ${e.localidade}` : 'Levanta na loja' }),
         el('p', { className: 'pedido-conta' }, `Pagou ${euro(e.total)}. Encomenda `, el('span', { className: 'inteiro', textContent: e.codigo }), `${e.recibo ? `, pagamento ${e.recibo} na SumUp` : ''}.`),

@@ -6,6 +6,7 @@
 
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   const MAX_LOTES = 200;
+  const MAX_CAIXAS = 40; // caixas diferentes numa encomenda
   const MAX_NOTAS = 400;
 
   /* ---------- Ler o index.html ---------- */
@@ -49,9 +50,11 @@
         grupo: el.getAttribute('data-grupo'),
         lote: Number(el.getAttribute('data-lote')),
         preco: centimos(texto(el.querySelector('.preco strong'))),
-        salgados: inteiro(texto(el.querySelector('[data-salgados]'))) || 0, // quantos traz a caixa
-        molhos: inteiro(texto(el.querySelector('[data-molhos]'))) || 0, // quantos estão incluídos na caixa
+        salgados: inteiro(texto(el.querySelector('[data-salgados]'))) || 0, // quantos leva a caixa
+        molhos: inteiro(texto(el.querySelector('[data-molhos]'))) || 0,
+        passo: Number(el.getAttribute('data-passo')) || 1, // de quantos em quantos se escolhem os salgados
       };
+      if (p.salgados % p.passo) p.passo = 1;
       if (p.id && p.nome && p.lote > 0 && p.preco > 0) produtos.push(p);
       else console.warn(`Há Festa: preço por ler em "${p.nome || p.id}".`);
     });
@@ -70,6 +73,7 @@
     const localidades = texto(raiz.querySelector('#localidades')).replace(/\.$/, '').split(/,\s*|\s+e\s+(?=[^,]*$)/).filter(Boolean);
     return {
       produtos,
+      sabores: [...raiz.querySelectorAll('[data-sabor]')].map((el) => ({ id: el.getAttribute('data-sabor'), nome: texto(el) })), // o que se pode pôr nas caixas
       regras: { ...regras, dias },
       localidades,
       whatsapp: raiz.querySelector('a[href^="https://wa.me/"]').getAttribute('href').split('?')[0],
@@ -77,21 +81,52 @@
     };
   }
 
-  /* ---------- Contas ---------- */
-  function contas(itens, modo, { produtos, regras }) {
-    const pedidos = produtos.filter((p) => itens[p.id] > 0);
-    // as caixas trazem molhos: só se pagam os que passarem desse número
-    const incluidos = pedidos.reduce((s, p) => s + itens[p.id] * p.molhos, 0);
-    let porEscolher = incluidos;
-    const linhas = pedidos.map((p) => {
-      const oferecidos = p.grupo === 'molhos' ? Math.min(itens[p.id], porEscolher) : 0;
-      porEscolher -= oferecidos;
-      return { id: p.id, nome: p.nome, qtd: itens[p.id] * p.lote, total: (itens[p.id] - oferecidos) * p.preco };
+  /* ---------- Contas ----------
+     Uma encomenda tem itens ({ produto: quantos lotes }) e caixas montadas pelo cliente
+     ([{ tipo, qtd, salgados: { sabor: quantos }, molhos: { molho: quantos } }], por caixa). O preço da caixa não depende do que leva. */
+  const osMolhos = (produtos) => produtos.filter((p) => p.grupo === 'molhos');
+
+  function contas({ itens, caixas }, modo, { produtos, sabores, regras }) {
+    const dentro = (lista, quantos) => lista.filter(({ id }) => quantos[id]).map(({ id, nome }) => ({ nome, qtd: quantos[id] }));
+    const linhas = caixas.map((c) => {
+      const p = produtos.find(({ id }) => id === c.tipo);
+      return { id: p.id, nome: p.nome, qtd: c.qtd, total: c.qtd * p.preco, salgados: dentro(sabores, c.salgados), molhos: dentro(osMolhos(produtos), c.molhos) };
     });
-    if (porEscolher) linhas.push({ id: 'surpresa', nome: 'Molho à nossa escolha', qtd: porEscolher, total: 0 });
+    produtos.forEach((p) => {
+      if (itens[p.id] > 0) linhas.push({ id: p.id, nome: p.nome, qtd: itens[p.id] * p.lote, total: itens[p.id] * p.preco });
+    });
     const soma = linhas.reduce((s, l) => s + l.total, 0);
     const entrega = modo === 'entrega' && soma > 0 && soma < regras.gratis ? regras.entrega : 0;
-    return { linhas, incluidos, porEscolher, produtos: soma, entrega, total: soma + entrega };
+    return { linhas, produtos: soma, entrega, total: soma + entrega };
+  }
+
+  // enche o que falta da caixa com um pouco de tudo; o que já lá está e continua a existir na ementa, fica
+  function completar(caixa, { produtos, sabores }) {
+    const p = produtos.find(({ id }) => id === caixa.tipo);
+    const encher = (lista, havia, cabem, passo) => {
+      const dentro = {};
+      let livres = cabem;
+      const juntar = (id, n) => { dentro[id] = (dentro[id] || 0) + n; livres -= n; };
+      lista.forEach(({ id }) => {
+        const n = Math.min(livres, Math.floor((Number(havia?.[id]) || 0) / passo) * passo);
+        if (n > 0) juntar(id, n);
+      });
+      while (livres > 0) juntar(lista.reduce((a, b) => ((dentro[b.id] || 0) < (dentro[a.id] || 0) ? b : a)).id, passo);
+      return dentro;
+    };
+    return { ...caixa, salgados: encher(sabores, caixa.salgados, p.salgados, p.passo), molhos: encher(osMolhos(produtos), caixa.molhos, p.molhos, 1) };
+  }
+
+  // a caixa tem de levar exatamente os salgados e os molhos que diz levar, e só dos que existem
+  function caixaCerta(c, { produtos, sabores }) {
+    const p = produtos.find(({ id, grupo }) => grupo === 'caixas' && id === c?.tipo);
+    const certo = (quantos, lista, cabem, passo) => {
+      const escolhas = Object.entries(Object(quantos));
+      return escolhas.every(([id, n]) => lista.some((x) => x.id === id) && Number.isInteger(n) && n > 0 && n % passo === 0)
+        && escolhas.reduce((s, [, n]) => s + n, 0) === cabem;
+    };
+    return Boolean(p) && Number.isInteger(c.qtd) && c.qtd > 0 && c.qtd <= MAX_LOTES
+      && certo(c.salgados, sabores, p.salgados, p.passo) && certo(c.molhos, osMolhos(produtos), p.molhos, 1);
   }
 
   /* ---------- Dias e horas ---------- */
@@ -127,6 +162,20 @@
   const porExtenso = new Intl.DateTimeFormat('pt-PT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
   const textoDia = (dia) => porExtenso.format(meioDia(dia));
   const textoHora = (h) => h.replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
+
+  const minuscula = (nome) => nome[0].toLowerCase() + nome.slice(1);
+  const seguidos = (partes) => partes.join(', ').replace(/, ([^,]*)$/, ' e $1'); // "a, b e c"
+
+  // o que leva uma caixa, em duas frases: os salgados e os molhos. Os outros produtos não dizem nada.
+  // o espaço entre o número e o nome é dos que não deixam mudar de linha
+  function conteudo({ qtd, salgados, molhos }) {
+    if (!salgados) return [];
+    const repetidos = molhos.some((m) => m.qtd > 1);
+    return [
+      (qtd > 1 ? 'Cada uma: ' : '') + seguidos(salgados.map((s) => `${s.qtd}\u00a0${minuscula(s.nome)}`)),
+      `${molhos.length === 1 && !repetidos ? 'Molho' : 'Molhos'}${qtd > 1 ? ' de cada uma' : ''}: ${seguidos(molhos.map((m) => (repetidos ? `${m.qtd}\u00a0` : '') + m.nome))}`,
+    ];
+  }
 
   // devolve o número com indicativo (+351912345678), ou null se não for um telefone
   function telefone(t) {
@@ -179,18 +228,25 @@
     if (p.notas.length > MAX_NOTAS) erros.notas = `Encurte as notas para ${MAX_NOTAS} letras.`;
 
     const itens = {};
-    produtos.forEach(({ id }) => {
+    produtos.forEach(({ id, grupo }) => {
       const lotes = Object(dados.itens)[id] ?? 0;
-      if (Number.isInteger(lotes) && lotes >= 0 && lotes <= MAX_LOTES) itens[id] = lotes;
+      const maximo = grupo === 'caixas' ? 0 : MAX_LOTES; // as caixas vêm à parte, com o que levam dentro
+      if (Number.isInteger(lotes) && lotes >= 0 && lotes <= maximo) itens[id] = lotes;
       else erros.itens = 'Confirme as quantidades.';
     });
-    const { linhas, produtos: soma, entrega, total } = contas(itens, p.modo, ementa);
-    if (soma < regras.minimo) erros.minimo = `Faltam ${euro(regras.minimo - soma)} para o mínimo de ${euro(regras.minimo)}.`;
+    let caixas = dados.caixas ?? [];
+    if (!Array.isArray(caixas) || caixas.length > MAX_CAIXAS || !caixas.every((c) => caixaCerta(c, ementa))) {
+      erros.itens = 'Confirme o que vai dentro das caixas.';
+      caixas = [];
+    }
+    const { linhas, produtos: soma, entrega, total } = contas({ itens, caixas }, p.modo, ementa);
+    // uma caixa chega para encomendar; o mínimo é para o resto
+    if (soma < regras.minimo && !caixas.length) erros.minimo = `Faltam ${euro(regras.minimo - soma)} para o mínimo de ${euro(regras.minimo)}.`;
 
     return { erros, pedido: { ...p, linhas, entrega, total } };
   }
 
   globalThis.HaFesta = {
-    MAX_LOTES, MAX_NOTAS, lerPagina, contas, validar, horasDoDia, primeiroDia, ultimoDia, euro, textoDia, textoHora, telefone, textoTelefone,
+    MAX_LOTES, MAX_CAIXAS, MAX_NOTAS, lerPagina, contas, completar, conteudo, validar, horasDoDia, primeiroDia, ultimoDia, euro, minuscula, seguidos, textoDia, textoHora, telefone, textoTelefone,
   };
 })();

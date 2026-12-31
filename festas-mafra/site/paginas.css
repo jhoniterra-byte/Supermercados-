@@ -13,6 +13,7 @@
 .confirma-dados { display: grid; gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--ginja); }
 .confirma-dados dt { font-size: 16px; }
 .confirma-dados dd { font-weight: 700; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.confirma-dados dd p { margin: 2px 0 8px; font-weight: 400; font-size: 17px; text-wrap: pretty; }
 .confirma-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 30px; }
 .confirma-botoes .botao-texto { padding: 0; }
 
@@ -41,6 +42,8 @@
 .pedido-contacto { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .pedido-contacto a { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pedido ul { margin: 4px 0 10px; font-size: 19px; line-height: 1.45; }
+.pedido li p { font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.pedido li p:last-child { margin-bottom: 8px; }
 .pedido-notas { justify-self: start; margin: 0 0 10px; padding: 8px 16px; border-radius: 14px; background: #FFE9A8; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 .pedido-onde { overflow-wrap: anywhere; }
 .pedido-conta { color: var(--tinta-leve); font-size: 16px; }

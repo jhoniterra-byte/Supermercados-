@@ -1,5 +1,6 @@
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ligarArquivo, ligarEmail, ligarSumUp } from './duplos.mjs';
 import { lerEmenta, regras } from '../servidor/ementa.mjs';
 import { arrumar } from '../servidor/pagamento.mjs';
@@ -39,12 +40,20 @@ const calar = async (fazer) => {
 const ementa = lerEmenta();
 const doGrupo = (grupo) => ementa.produtos.filter((p) => p.grupo === grupo);
 const [produto] = doGrupo('salgados');
-const [caixa] = doGrupo('caixas');
+const [caixa, outraCaixa] = doGrupo('caixas');
 const [molho, outroMolho] = doGrupo('molhos');
+const [sabor, outroSabor] = ementa.sabores ?? [{}, {}];
 const dia = regras.primeiroDia(ementa, Date.now() + 5 * DIA);
+// uma caixa só com o primeiro salgado e o primeiro molho
+const cheia = (p = caixa, mudar = {}) => ({ tipo: p.id, qtd: 1, salgados: { [sabor.id]: p.salgados }, molhos: { [molho.id]: p.molhos }, ...mudar });
+const somar = ({ itens, caixas, modo }) => {
+  const preco = (id) => ementa.produtos.find((p) => p.id === id)?.preco ?? 0;
+  const soma = Object.entries(Object(itens)).reduce((s, [id, n]) => s + preco(id) * n, 0) + [caixas].flat().reduce((s, c) => s + preco(c?.tipo) * (c?.qtd ?? 0), 0);
+  return soma + (modo === 'entrega' && soma < ementa.regras.gratis ? ementa.regras.entrega : 0);
+};
 const pedido = (mudar = {}) => {
-  const p = { nome: 'Maria Silva', telefone: '912 345 678', dia, hora: '15:00', modo: 'entrega', localidade: ementa.localidades[1], morada: 'Rua das Flores, 12', notas: 'Sem amendoim', itens: { [produto.id]: 2 }, ...mudar };
-  return { total: regras.contas(Object(p.itens), p.modo, ementa).total, ...p };
+  const p = { nome: 'Maria Silva', telefone: '912 345 678', dia, hora: '15:00', modo: 'entrega', localidade: ementa.localidades[1], morada: 'Rua das Flores, 12', notas: 'Sem amendoim', itens: { [produto.id]: 2 }, caixas: [], ...mudar };
+  return { total: somar(p), ...p };
 };
 const enviar = (funcao, caminho, corpo, cabecalhos = {}) => funcao(new Request(SITE + caminho, {
   method: 'POST', headers: { 'content-type': 'application/json', ...cabecalhos }, body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
@@ -97,20 +106,69 @@ describe('abrir o pagamento', () => {
     assert.equal(falsa.pedidos.length, 0);
   });
 
-  test('os molhos incluídos na caixa não se pagam; os que passarem desse número, sim', async () => {
-    const itens = { [caixa.id]: 1, [molho.id]: caixa.molhos - 1, [outroMolho.id]: 3 };
-    const r = await encomendar({ itens });
+  test('cada caixa segue com os salgados e os molhos que o cliente lá pôs, pelo preço da caixa', async () => {
+    const mista = { [outroSabor.id]: caixa.passo, [sabor.id]: caixa.salgados - caixa.passo };
+    const r = await encomendar({ itens: {}, caixas: [cheia(caixa, { qtd: 2, salgados: mista }), cheia(caixa), cheia(outraCaixa, { molhos: { [outroMolho.id]: outraCaixa.molhos } })] });
     assert.equal(r.estado, 200);
-    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), caixa.preco + outroMolho.preco * 2 + ementa.regras.entrega);
+    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), caixa.preco * 3 + outraCaixa.preco);
     const { encomenda: e } = await ler(r.id);
-    assert.deepEqual(e.linhas.map((l) => [l.nome, l.qtd, l.total]), [[caixa.nome, 1, caixa.preco], [molho.nome, caixa.molhos - 1, 0], [outroMolho.nome, 3, outroMolho.preco * 2]]);
+    assert.deepEqual(e.linhas, [
+      { id: caixa.id, nome: caixa.nome, qtd: 2, total: caixa.preco * 2, salgados: [{ nome: sabor.nome, qtd: caixa.salgados - caixa.passo }, { nome: outroSabor.nome, qtd: caixa.passo }], molhos: [{ nome: molho.nome, qtd: caixa.molhos }] },
+      { id: caixa.id, nome: caixa.nome, qtd: 1, total: caixa.preco, salgados: [{ nome: sabor.nome, qtd: caixa.salgados }], molhos: [{ nome: molho.nome, qtd: caixa.molhos }] },
+      { id: outraCaixa.id, nome: outraCaixa.nome, qtd: 1, total: outraCaixa.preco, salgados: [{ nome: sabor.nome, qtd: outraCaixa.salgados }], molhos: [{ nome: outroMolho.nome, qtd: outraCaixa.molhos }] },
+    ]);
   });
 
-  test('os molhos que o cliente não escolheu seguem escritos na encomenda', async () => {
-    const r = await encomendar({ itens: { [caixa.id]: 2, [molho.id]: 1 } });
-    const { encomenda: e } = await ler(r.id);
-    assert.equal(e.total, caixa.preco * 2);
-    assert.deepEqual(e.linhas.at(-1), { id: 'surpresa', nome: 'Molho à nossa escolha', qtd: caixa.molhos * 2 - 1, total: 0 });
+  test('os molhos pedidos à parte pagam-se, mesmo com caixas na encomenda', async () => {
+    const r = await encomendar({ itens: { [molho.id]: 2 }, caixas: [cheia()] });
+    assert.equal(r.estado, 200);
+    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), caixa.preco + molho.preco * 2 + ementa.regras.entrega);
+  });
+
+  test('recusa caixas que não estão certas, sem falar com a SumUp', async () => {
+    const { passo, salgados: n, molhos: m } = caixa;
+    const casos = {
+      'salgados a menos': [cheia(caixa, { salgados: { [sabor.id]: n - passo } })],
+      'salgados a mais': [cheia(caixa, { salgados: { [sabor.id]: n + passo } })],
+      'sem salgados': [cheia(caixa, { salgados: {} })],
+      'salgado que não existe': [cheia(caixa, { salgados: { inventado: n } })],
+      'fora do passo': [cheia(caixa, { salgados: { [sabor.id]: n - 1, [outroSabor.id]: 1 } })],
+      'quantidade negativa': [cheia(caixa, { salgados: { [sabor.id]: n + passo, [outroSabor.id]: -passo } })],
+      'quantidade em texto': [cheia(caixa, { salgados: { [sabor.id]: String(n) } })],
+      'molhos a menos': [cheia(caixa, { molhos: { [molho.id]: m - 1 } })],
+      'molhos a mais': [cheia(caixa, { molhos: { [molho.id]: m + 1 } })],
+      'molho que não existe': [cheia(caixa, { molhos: { [produto.id]: m } })],
+      'caixa que não existe': [cheia(caixa, { tipo: 'inventada' })],
+      'produto que não é caixa': [cheia(caixa, { tipo: produto.id })],
+      'zero caixas': [cheia(caixa, { qtd: 0 })],
+      'meia caixa': [cheia(caixa, { qtd: 1.5 })],
+      'caixas demais': [cheia(caixa, { qtd: 1e9 })],
+      'uma certa e outra errada': [cheia(), cheia(caixa, { salgados: null })],
+      'listas sem fim': Array(41).fill(cheia()),
+      'nada dentro': [null],
+      'não é uma lista': cheia(),
+    };
+    for (const [caso, caixas] of Object.entries(casos)) {
+      const r = await encomendar({ caixas });
+      assert.equal(r.estado, 422, caso);
+      assert.ok(r.erros.itens, caso);
+    }
+    // sem dizer o que leva dentro, uma caixa não se vende
+    assert.ok((await encomendar({ itens: { [caixa.id]: 1 } })).erros?.itens);
+    assert.equal(falsa.pedidos.length, 0);
+  });
+
+  test('uma caixa chega para encomendar, mesmo que custe menos do que o mínimo', async () => {
+    const pequena = doGrupo('caixas').reduce((a, b) => (b.preco < a.preco ? b : a));
+    assert.ok(pequena.preco < ementa.regras.minimo);
+    assert.equal((await encomendar({ itens: {}, caixas: [cheia(pequena)] })).estado, 200);
+  });
+
+  test('a maior encomenda que a página deixa fazer cabe no pedido', async () => {
+    const [maior] = doGrupo('caixas').sort((a, b) => b.salgados - a.salgados);
+    const variada = regras.completar({ tipo: maior.id, qtd: 200 }, ementa);
+    const r = await encomendar({ nome: 'ã'.repeat(80), morada: 'é'.repeat(160), notas: 'ç"'.repeat(200), itens: Object.fromEntries(ementa.produtos.filter((p) => p.grupo !== 'caixas').map((p) => [p.id, 200])), caixas: Array(40).fill(variada) });
+    assert.equal(r.estado, 200);
   });
 
   test('levantar na loja não pede morada nem cobra entrega', async () => {
@@ -154,6 +212,15 @@ describe('confirmar o pagamento', () => {
     assert.deepEqual(email.to, ['loja@example.com']);
     assert.match(email.subject, /^Encomenda paga: Maria Silva, .* às 15h$/);
     for (const parte of ['Maria Silva, 912 345 678', 'Rua das Flores, 12', 'Sem amendoim', `${produto.lote * 2} × ${produto.nome}`, 'TEENSK4W2K']) assert.ok(email.text.includes(parte), parte);
+  });
+
+  test('o email diz o que vai dentro de cada caixa', async () => {
+    const { id } = await encomendar({ caixas: [cheia(caixa, { salgados: { [sabor.id]: caixa.passo, [outroSabor.id]: caixa.salgados - caixa.passo } })] });
+    await pagarNaSumUp(id);
+    await aviso(id);
+    const { text } = correio.emails[0];
+    const minusculas = (nome) => nome[0].toLowerCase() + nome.slice(1);
+    assert.ok(text.includes(`1 × ${caixa.nome}\n   ${caixa.passo} ${minusculas(sabor.nome)} e ${caixa.salgados - caixa.passo} ${minusculas(outroSabor.nome)}\n   Molhos: ${caixa.molhos} ${molho.nome}\n`), text);
   });
 
   test('sem aviso, a página de confirmação pergunta à SumUp', async () => {
@@ -315,12 +382,65 @@ describe('regras', () => {
     assert.equal(regras.telefone('+55 (11) 98765-4321'), '+5511987654321');
     for (const t of ['812345678', '91234567', '+351812345678', 'abc', '']) assert.equal(regras.telefone(t), null);
   });
+  test('as condições de venda têm o telefone e a morada da página inicial', () => {
+    const { whatsapp, loja } = lerEmenta();
+    const condicoes = readFileSync(new URL('../site/condicoes.html', import.meta.url), 'utf8');
+    assert.ok(condicoes.includes(whatsapp.replace('https://wa.me/', 'tel:+')), whatsapp);
+    assert.ok(condicoes.includes(loja), loja);
+  });
+
+  test('o aviso de site em teste está em todo o lado ou em lado nenhum', () => {
+    const ler = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const avisa = (pagina) => ler(`site/${pagina}.html`).includes('<aside class="faixa" aria-label="Aviso">Site em teste');
+    const escondido = /for = "\/\*"[^[]*\[headers\.values\][^[]*X-Robots-Tag = "noindex"/.test(ler('netlify.toml'));
+    assert.deepEqual([avisa('obrigado'), avisa('encomendas'), escondido], Array(3).fill(avisa('index')));
+  });
+
   test('os preços da página leem-se todos', () => {
     assert.ok(ementa.produtos.length > 0);
     assert.ok(ementa.produtos.every((p) => Number.isInteger(p.preco) && p.preco > 0));
     assert.equal(new Set(ementa.produtos.map((p) => p.id)).size, ementa.produtos.length);
-    assert.ok(doGrupo('caixas').every((p) => p.salgados > 0 && p.molhos > 0));
+    assert.ok(doGrupo('caixas').every((p) => p.salgados > 0 && p.molhos > 0 && p.passo > 1 && p.salgados % p.passo === 0));
     assert.ok(doGrupo('molhos').length > 0);
+    assert.ok(ementa.sabores.length > 1 && ementa.sabores.every((s) => s.id && s.nome));
     assert.ok(ementa.localidades.length > 0);
+  });
+});
+
+describe('caixas à escolha', () => {
+  const molhos = ['Garlic Crunch', 'Cheddar Melt', 'Smoked BBQ', 'Sweet & Spicy'].map((nome, i) => ({ id: `m${i + 1}`, nome, grupo: 'molhos', lote: 1, preco: 90 }));
+  const daCaixa = (id, salgados, quantosMolhos, passo) => ({ id, nome: id, grupo: 'caixas', lote: 1, preco: 1000, salgados, molhos: quantosMolhos, passo });
+  const pequena = {
+    sabores: ['Coxinhas de frango', 'Almofadas de carne', 'Bolinhas de queijo', 'Croquetes', 'Kibes', 'Risoles'].map((nome, i) => ({ id: `s${i + 1}`, nome })),
+    produtos: [daCaixa('c50', 50, 4, 5), daCaixa('c25', 25, 3, 5), daCaixa('c8', 8, 1, 2), ...molhos],
+    regras: { minimo: 1500, entrega: 300, gratis: 4000 },
+  };
+  const encher = (tipo, salgados, dips) => { const c = regras.completar({ tipo, qtd: 1, salgados, molhos: dips }, pequena); return [c.salgados, c.molhos]; };
+
+  test('uma caixa vazia enche-se com um pouco de tudo', () => {
+    assert.deepEqual(encher('c25'), [{ s1: 5, s2: 5, s3: 5, s4: 5, s5: 5 }, { m1: 1, m2: 1, m3: 1 }]);
+    assert.deepEqual(encher('c50'), [{ s1: 10, s2: 10, s3: 10, s4: 10, s5: 5, s6: 5 }, { m1: 1, m2: 1, m3: 1, m4: 1 }]);
+    assert.deepEqual(encher('c8'), [{ s1: 2, s2: 2, s3: 2, s4: 2 }, { m1: 1 }]);
+  });
+  test('o que já lá está fica, e só entra o que falta', () => {
+    assert.deepEqual(encher('c25', { s1: 15 }, { m2: 2 }), [{ s1: 15, s2: 5, s3: 5 }, { m2: 2, m1: 1 }]);
+    assert.deepEqual(encher('c25', { s6: 25 }, { m4: 3 }), [{ s6: 25 }, { m4: 3 }]);
+  });
+  test('uma caixa guardada que já não bate certo com a ementa é acertada', () => {
+    assert.deepEqual(encher('c25', { acabou: 10, s2: 7, s3: 400 }, { acabou: 1, m1: 9 }), [{ s2: 5, s3: 20 }, { m1: 3 }]);
+    assert.deepEqual(encher('c25', { s1: '10', s2: -5, s3: 'x' }, null), [{ s1: 10, s2: 5, s3: 5, s4: 5 }, { m1: 1, m2: 1, m3: 1 }]);
+  });
+
+  const linha = (qtd, salgados, dips) => regras.contas({ itens: {}, caixas: [{ tipo: 'c25', qtd, salgados, molhos: dips }] }, 'levantamento', pequena).linhas[0];
+  test('o conteúdo lê-se como uma frase', () => {
+    assert.deepEqual(regras.conteudo(linha(1, { s3: 10, s1: 10, s4: 5 }, { m1: 1, m2: 1, m3: 1 })), ['10\u00a0coxinhas de frango, 10\u00a0bolinhas de queijo e 5\u00a0croquetes', 'Molhos: Garlic Crunch, Cheddar Melt e Smoked BBQ']);
+    assert.deepEqual(regras.conteudo(linha(1, { s1: 25 }, { m1: 2, m4: 1 })), ['25\u00a0coxinhas de frango', 'Molhos: 2\u00a0Garlic Crunch e 1\u00a0Sweet & Spicy']);
+    assert.deepEqual(regras.conteudo(linha(3, { s1: 25 }, { m1: 3 })), ['Cada uma: 25\u00a0coxinhas de frango', 'Molhos de cada uma: 3\u00a0Garlic Crunch']);
+    const so = regras.contas({ itens: {}, caixas: [{ tipo: 'c8', qtd: 1, salgados: { s5: 8 }, molhos: { m2: 1 } }] }, 'entrega', pequena);
+    assert.deepEqual(regras.conteudo(so.linhas[0]), ['8\u00a0kibes', 'Molho: Cheddar Melt']);
+    assert.deepEqual([so.produtos, so.entrega, so.total], [1000, 300, 1300]);
+  });
+  test('um produto normal não tem conteúdo para dizer', () => {
+    assert.deepEqual(regras.conteudo({ nome: 'Coca-Cola', qtd: 2, total: 360 }), []);
   });
 });

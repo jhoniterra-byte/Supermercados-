@@ -341,32 +341,38 @@
 
   /* ---------- Juntar: os salgados saltam da travessa para a encomenda ---------- */
   const { folha: [folhaL, folhaA], pecas: SOLTOS } = window.CENAS.soltos;
-  const MISTOS = ['coxinhas', 'croquetes', 'bolinhas', 'croquetesclaros', 'pasteis']; // o que salta das caixas
   const pilula = $('#abrir-encomenda');
   const receber = () => {
     pilula.classList.remove('recebe');
     void pilula.offsetWidth;
     pilula.classList.add('recebe');
   };
-  document.addEventListener('encomenda:juntou', ({ detail: { id, caixa, de } }) => {
-    const soltos = caixa ? MISTOS.map((m) => SOLTOS[m]) : SOLTOS[id] && Array(5).fill(SOLTOS[id]);
-    if (!soltos) { receber(); return; } // molhos e bebidas
-    const a = de.getBoundingClientRect();
+  // cada peça com o tamanho que tinha: na travessa vem da folha de soltos, na caixa da fotografia do salgado (cinco lado a lado)
+  function daTravessa([x, y, l, a], de) {
+    const f = Math.max(de.width / 860, 36 / Math.max(l, a));
+    return [l * f, a * f, `background-size:${folhaL * f}px ${folhaA * f}px;background-position:${-x * f}px ${-y * f}px`];
+  }
+  function daCaixa(sabor, de, i) {
+    const l = Math.max(de.width * 0.15, 44);
+    return [l, l, `background-image:url("img/mini-${sabor}.webp");background-size:500% 100%;background-position:${i * 25}% 0`];
+  }
+  document.addEventListener('encomenda:juntou', ({ detail: { id, sabores, de: a } }) => {
+    if (!sabores && !SOLTOS[id]) { receber(); return; } // molhos e bebidas
     const b = pilula.getBoundingClientRect();
     const [x0, y0] = [a.left + a.width / 2, a.top + a.height / 2];
     const [x1, y1] = [b.left + b.width / 2, b.top + b.height / 2];
-    soltos.forEach((s, i) => {
-      const f = Math.max(a.width / 860, 36 / Math.max(s[2], s[3])); // tamanho com que a peça aparece na travessa
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const [largura, altura, fundo] = sabores ? daCaixa(sabores[i % sabores.length], a, i) : daTravessa(SOLTOS[id], a);
       const el = document.createElement('i');
       el.className = 'salto';
-      el.style.cssText = `width:${s[2] * f}px;height:${s[3] * f}px;background-size:${folhaL * f}px ${folhaA * f}px;background-position:${-s[0] * f}px ${-s[1] * f}px`;
+      el.style.cssText = `width:${largura}px;height:${altura}px;${fundo}`;
       document.body.append(el);
       const px = x0 + (Math.cos(i * 2.4) * a.width) / 6, py = y0 + (Math.sin(i * 2.4) * a.width) / 6;
       const cx = (px + x1) / 2 + (i - 2) * 26, cy = Math.min(py, y1) - 90 - i * 14;
       const quadros = Array.from({ length: 13 }, (_, k) => {
         const u = k / 12, v = u * u * (1.6 - 0.6 * u), w = 1 - v;
         const x = w * w * px + 2 * w * v * cx + v * v * x1, y = w * w * py + 2 * w * v * cy + v * v * y1;
-        return { transform: `translate(${x - (s[2] * f) / 2}px,${y - (s[3] * f) / 2}px) rotate(${(i % 2 ? 1 : -1) * v * 260}deg) scale(${1 + 1.5 * v * w - 0.45 * v * v})`, opacity: k === 12 ? 0 : 1 };
+        return { transform: `translate(${x - largura / 2}px,${y - altura / 2}px) rotate(${(i % 2 ? 1 : -1) * v * 260}deg) scale(${1 + 1.5 * v * w - 0.45 * v * v})`, opacity: k === 12 ? 0 : 1 };
       });
       el.animate(quadros, { duration: 640 + i * 30, delay: i * 55, fill: 'both' }).finished.then(() => {
         el.remove();

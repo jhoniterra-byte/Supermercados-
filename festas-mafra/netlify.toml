@@ -8,9 +8,11 @@
   node_bundler = "esbuild"
   included_files = ["site/index.html"] # o servidor lê aqui os preços
 
+# X-Robots-Tag: em teste, o site fica fora das pesquisas. Apagar a linha quando abrir ao público.
 [[headers]]
   for = "/*"
   [headers.values]
+    X-Robots-Tag = "noindex"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"

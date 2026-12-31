@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Salgados brasileiros para festas em Mafra | Há Festa</title>
-  <meta name="description" content="Caixas de mini-salgados com molhos artesanais, coxinhas, kibes, brigadeiros e bolos de festa por encomenda em Mafra. Escolha o dia e pague no site.">
+  <meta name="description" content="Monte a sua caixa de mini-salgados e molhos, junte coxinhas, kibes e brigadeiros e encomende bolos de festa em Mafra. Escolha o dia e pague no site.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7A0C2E">
   <meta name="color-scheme" content="light">
@@ -24,10 +24,12 @@
 
   <!--
     Tudo o que muda no negócio está escrito aqui, em texto normal:
-    preços (dentro de <strong>), regras e horário (data-regra), contactos e localidades.
+    preços (dentro de <strong>), regras e horário (data-regra), contactos, localidades
+    e os salgados que se podem pôr nas caixas (data-sabor).
     A página e o servidor que cobra leem estes valores daqui, por isso basta mudá-los uma vez.
   -->
 
+  <aside class="faixa" aria-label="Aviso">Site em teste: as encomendas feitas aqui não contam.</aside>
   <header class="cabecalho">
     <a class="marca" href="#inicio">Há Festa</a>
     <nav aria-label="Secções do site">
@@ -39,7 +41,7 @@
       <a href="#entregas">Entregas</a>
       <a href="#perguntas">Perguntas</a>
     </nav>
-    <a class="cabecalho-contacto" href="https://wa.me/351000000000" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="cabecalho-contacto" href="https://wa.me/351935700946" target="_blank" rel="noopener">WhatsApp</a>
   </header>
 
   <main>
@@ -92,79 +94,51 @@
 
     <section class="ementa ementa--caixas" id="caixas" aria-labelledby="t-caixas">
       <div class="ementa-topo">
-        <h2 id="t-caixas">As nossas caixas</h2>
-        <p>Os sabores dos molhos escolhem-se na encomenda.</p>
+        <h2 id="t-caixas">Monte a sua caixa</h2>
+        <p>Escolha o tamanho, os salgados e os molhos. Há <span id="caixas-sabores">coxinhas de frango, almofadas de carne, croquetes de novilho, bolinhas de queijo, croquetes de bacalhau e folhados de salsicha</span>.</p>
       </div>
       <ul class="toalha">
-        <li class="prato" id="p-festa" data-id="festa" data-grupo="caixas" data-lote="1">
+        <li class="prato" id="p-festa" data-id="festa" data-grupo="caixas" data-lote="1" data-passo="5">
           <img class="prato-foto" src="img/festa-480.webp" srcset="img/festa-480.webp 480w, img/festa-640.webp 640w, img/festa-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 50 mini-salgados em filas e quatro molhos">
           <div class="prato-texto">
             <h3>Box Família&nbsp;/ Festa</h3>
-            <p class="prato-desc"><span data-salgados>50 mini-salgados</span> mistos e <span data-molhos>4 molhos</span> à escolha.</p>
+            <p class="prato-desc"><span data-salgados>50 mini-salgados</span> e <span data-molhos>4 molhos</span> à sua escolha.</p>
             <div class="prato-compra">
-              <p class="preco"><strong>24,90 €</strong> <span>a caixa</span></p>
-              <div class="qtd">
-                <button class="qtd-juntar" type="button" id="festa-juntar">Juntar caixa</button>
-                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Família / Festa">
-                  <button class="qtd-menos" type="button" id="festa-menos" aria-label="Tirar 1">−</button>
-                  <output class="qtd-num">0</output>
-                  <button class="qtd-mais" type="button" id="festa-mais" aria-label="Juntar mais 1">+</button>
-                </div>
-              </div>
+              <p class="preco"><strong>24,90 €</strong> <span id="festa-nota">a caixa</span></p>
+              <div class="qtd"><button class="qtd-juntar" type="button" id="festa-montar">Montar caixa</button></div>
             </div>
           </div>
         </li>
-        <li class="prato" id="p-amigos" data-id="amigos" data-grupo="caixas" data-lote="1">
+        <li class="prato" id="p-amigos" data-id="amigos" data-grupo="caixas" data-lote="1" data-passo="5">
           <img class="prato-foto" src="img/amigos-480.webp" srcset="img/amigos-480.webp 480w, img/amigos-640.webp 640w, img/amigos-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 25 mini-salgados em filas e três molhos">
           <div class="prato-texto">
             <h3>Box Amigos</h3>
-            <p class="prato-desc"><span data-salgados>25 mini-salgados</span> mistos e <span data-molhos>3 molhos</span> à escolha.</p>
+            <p class="prato-desc"><span data-salgados>25 mini-salgados</span> e <span data-molhos>3 molhos</span> à sua escolha.</p>
             <div class="prato-compra">
-              <p class="preco"><strong>13,90 €</strong> <span>a caixa</span></p>
-              <div class="qtd">
-                <button class="qtd-juntar" type="button" id="amigos-juntar">Juntar caixa</button>
-                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Amigos">
-                  <button class="qtd-menos" type="button" id="amigos-menos" aria-label="Tirar 1">−</button>
-                  <output class="qtd-num">0</output>
-                  <button class="qtd-mais" type="button" id="amigos-mais" aria-label="Juntar mais 1">+</button>
-                </div>
-              </div>
+              <p class="preco"><strong>13,90 €</strong> <span id="amigos-nota">a caixa</span></p>
+              <div class="qtd"><button class="qtd-juntar" type="button" id="amigos-montar">Montar caixa</button></div>
             </div>
           </div>
         </li>
-        <li class="prato" id="p-dupla" data-id="dupla" data-grupo="caixas" data-lote="1">
+        <li class="prato" id="p-dupla" data-id="dupla" data-grupo="caixas" data-lote="1" data-passo="5">
           <img class="prato-foto" src="img/dupla-480.webp" srcset="img/dupla-480.webp 480w, img/dupla-640.webp 640w, img/dupla-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 15 mini-salgados em filas e dois molhos">
           <div class="prato-texto">
             <h3>Box Dupla</h3>
-            <p class="prato-desc"><span data-salgados>15 mini-salgados</span> e <span data-molhos>2 molhos</span> à escolha.</p>
+            <p class="prato-desc"><span data-salgados>15 mini-salgados</span> e <span data-molhos>2 molhos</span> à sua escolha.</p>
             <div class="prato-compra">
-              <p class="preco"><strong>8,90 €</strong> <span>a caixa</span></p>
-              <div class="qtd">
-                <button class="qtd-juntar" type="button" id="dupla-juntar">Juntar caixa</button>
-                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Dupla">
-                  <button class="qtd-menos" type="button" id="dupla-menos" aria-label="Tirar 1">−</button>
-                  <output class="qtd-num">0</output>
-                  <button class="qtd-mais" type="button" id="dupla-mais" aria-label="Juntar mais 1">+</button>
-                </div>
-              </div>
+              <p class="preco"><strong>8,90 €</strong> <span id="dupla-nota">a caixa</span></p>
+              <div class="qtd"><button class="qtd-juntar" type="button" id="dupla-montar">Montar caixa</button></div>
             </div>
           </div>
         </li>
-        <li class="prato" id="p-individual" data-id="individual" data-grupo="caixas" data-lote="1">
+        <li class="prato" id="p-individual" data-id="individual" data-grupo="caixas" data-lote="1" data-passo="2">
           <img class="prato-foto" src="img/individual-480.webp" srcset="img/individual-480.webp 480w, img/individual-640.webp 640w, img/individual-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com oito mini-salgados à volta de um molho">
           <div class="prato-texto">
             <h3>Box Individual</h3>
-            <p class="prato-desc"><span data-salgados>8 mini-salgados</span> e <span data-molhos>1 molho</span> à escolha.</p>
+            <p class="prato-desc"><span data-salgados>8 mini-salgados</span> e <span data-molhos>1 molho</span> à sua escolha.</p>
             <div class="prato-compra">
-              <p class="preco"><strong>5,90 €</strong> <span>a caixa</span></p>
-              <div class="qtd">
-                <button class="qtd-juntar" type="button" id="individual-juntar">Juntar caixa</button>
-                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Individual">
-                  <button class="qtd-menos" type="button" id="individual-menos" aria-label="Tirar 1">−</button>
-                  <output class="qtd-num">0</output>
-                  <button class="qtd-mais" type="button" id="individual-mais" aria-label="Juntar mais 1">+</button>
-                </div>
-              </div>
+              <p class="preco"><strong>5,90 €</strong> <span id="individual-nota">a caixa</span></p>
+              <div class="qtd"><button class="qtd-juntar" type="button" id="individual-montar">Montar caixa</button></div>
             </div>
           </div>
         </li>
@@ -613,7 +587,7 @@
             <label for="bolo-tema">Tema ou frase no bolo</label>
             <input id="bolo-tema" name="tema" type="text" autocomplete="off" placeholder="Parabéns, Inês">
           </p>
-          <a class="botao botao--gema" id="bolo-enviar" href="https://wa.me/351000000000" target="_blank" rel="noopener">Pedir preço do bolo no WhatsApp</a>
+          <a class="botao botao--gema" id="bolo-enviar" href="https://wa.me/351935700946" target="_blank" rel="noopener">Pedir preço do bolo no WhatsApp</a>
         </form>
       </div>
     </section>
@@ -628,8 +602,8 @@
         <h2 id="t-encomendar">Como encomendar</h2>
         <ol class="passos">
           <li>
-            <h3>Escolha as quantidades</h3>
-            <p>Use a conta da festa ou junte produto a produto. Aceitamos encomendas a partir de <span data-regra="minimo">15 €</span>.</p>
+            <h3>Escolha o que quer</h3>
+            <p>Monte as suas caixas, junte produtos à parte ou use a conta da festa. Uma caixa chega para encomendar. Sem caixas, o mínimo são <span data-regra="minimo">15 €</span>.</p>
           </li>
           <li>
             <h3>Marque o dia e pague</h3>
@@ -670,7 +644,7 @@
         </details>
         <details>
           <summary>Nunca provei salgados brasileiros. Por onde começo?</summary>
-          <p>Pela coxinha: é o salgado de festa mais conhecido do Brasil. Para provar vários de uma vez, peça a Box Amigos, com 25 mini-salgados mistos e 3 molhos.</p>
+          <p>Pela coxinha: é o salgado de festa mais conhecido do Brasil. Para provar vários de uma vez, monte uma Box Amigos com um pouco de tudo.</p>
         </details>
         <details>
           <summary>Há convidados com alergias. O&nbsp;que devo saber?</summary>
@@ -693,22 +667,22 @@
     <div class="rodape-dados">
       <div>
         <h2>Falar connosco</h2>
-        <p><a href="https://wa.me/351000000000" target="_blank" rel="noopener">WhatsApp +351 000 000 000</a></p>
-        <p><a href="mailto:ola@exemplo.pt">ola@exemplo.pt</a></p>
+        <p><a href="https://wa.me/351935700946" target="_blank" rel="noopener">WhatsApp 935&nbsp;700&nbsp;946</a></p>
+        <p>Email: por preencher</p>
       </div>
       <div>
         <h2>Loja</h2>
-        <p id="loja">Rua por preencher, 00,<br> 2640-000 Mafra</p>
-        <p><span data-regra="dias">Terça a domingo</span>, das&nbsp;<span data-regra="abre">10h</span>&nbsp;às&nbsp;<span data-regra="fecha">19h</span></p>
+        <p id="loja">Rua Nossa Senhora da Paz,<br> Mafra</p>
+        <p><span data-regra="dias">Segunda a sábado</span>, das&nbsp;<span data-regra="abre">9h</span>&nbsp;às&nbsp;<span data-regra="fecha">19h</span></p>
       </div>
       <div>
         <h2>Informação</h2>
         <p><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></p>
         <p><a href="condicoes.html">Condições e privacidade</a></p>
-        <p>NIF 000 000 000</p>
+        <p>NIF: por preencher</p>
       </div>
     </div>
-    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: os contactos e os preços dos salgados por sabor e dos doces são exemplos.</p>
+    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: faltam o número da porta, o email e o NIF, e os preços dos salgados por sabor e dos doces são exemplos.</p>
   </footer>
 
   <button class="pilula" id="abrir-encomenda" type="button" hidden>
@@ -730,11 +704,6 @@
         <p class="aviso" id="enc-aviso" role="status" hidden><span></span> <button type="button" id="enc-desfazer">Desfazer</button></p>
         <p class="vazio" id="enc-vazio">Ainda não há nada aqui. Comece pelas <a href="#caixas" data-fecha>caixas</a>, pelos <a href="#salgados" data-fecha>salgados</a> ou pelos <a href="#doces" data-fecha>doces</a>.</p>
         <ul class="linhas" id="enc-linhas"></ul>
-        <section class="enc-molhos" id="enc-molhos" aria-labelledby="t-enc-molhos">
-          <h3 id="t-enc-molhos">Molhos</h3>
-          <p id="enc-molhos-nota"></p>
-          <ul id="enc-molhos-lista"></ul>
-        </section>
 
         <div class="dados" id="enc-dados">
           <p class="campo campo--largo">
@@ -766,7 +735,7 @@
             <label for="enc-localidade">Localidade</label>
             <select id="enc-localidade" name="localidade" aria-describedby="erro-localidade ajuda-localidade"><option value="">Escolha a localidade</option></select>
             <span class="erro" id="erro-localidade"></span>
-            <span class="ajuda" id="ajuda-localidade">Não está na lista? <a href="https://wa.me/351000000000" target="_blank" rel="noopener">Pergunte-nos pelo WhatsApp</a>.</span>
+            <span class="ajuda" id="ajuda-localidade">Não está na lista? <a href="https://wa.me/351935700946" target="_blank" rel="noopener">Pergunte-nos pelo WhatsApp</a>.</span>
           </p>
           <p class="campo campo--largo" id="campo-morada">
             <label for="enc-morada">Morada</label>
@@ -779,7 +748,7 @@
             <span class="erro" id="erro-notas"></span>
           </p>
           <p class="campo--largo ajuda">Pagamento com cartão, na página da SumUp. Ao pagar, aceita as <a href="condicoes.html">condições de venda</a>.</p>
-          <a class="campo--largo botao-texto" id="enc-whatsapp" href="https://wa.me/351000000000" target="_blank" rel="noopener">Prefiro combinar pelo WhatsApp</a>
+          <a class="campo--largo botao-texto" id="enc-whatsapp" href="https://wa.me/351935700946" target="_blank" rel="noopener">Prefiro combinar pelo WhatsApp</a>
         </div>
       </div>
 
@@ -791,7 +760,38 @@
     </form>
   </dialog>
 
+  <dialog class="montar" id="montar" aria-labelledby="t-montar">
+    <div class="gaveta-topo">
+      <h2 id="t-montar">Monte a sua caixa</h2>
+      <button class="gaveta-fechar" type="button" id="montar-fechar" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="montar-mesa"><div class="montar-caixa" id="montar-caixa" aria-hidden="true"></div></div>
+    <div class="montar-lista" id="montar-lista">
+      <button class="montar-tudo" type="button" id="montar-tudo">Encher com um pouco de tudo</button>
+      <h3 id="montar-salgados-quantos">Salgados</h3>
+      <ul id="montar-salgados">
+        <li><span data-sabor="coxinha">Coxinhas de frango</span></li>
+        <li><span data-sabor="almofada">Almofadas de carne</span></li>
+        <li><span data-sabor="croquete">Croquetes de novilho</span></li>
+        <li><span data-sabor="queijo">Bolinhas de queijo</span></li>
+        <li><span data-sabor="bacalhau">Croquetes de bacalhau</span></li>
+        <li><span data-sabor="folhado">Folhados de salsicha</span></li>
+      </ul>
+      <h3 id="montar-molhos-quantos">Molhos</h3>
+      <ul id="montar-molhos"></ul>
+    </div>
+    <div class="gaveta-fundo montar-fundo">
+      <p id="montar-falta" role="status"></p>
+      <p id="montar-preco"></p>
+      <button class="botao botao--cheio" type="button" id="montar-pronto">Pôr na encomenda</button>
+    </div>
+  </dialog>
+
   <script src="regras.js" defer></script>
+  <script src="lugares.js" defer></script>
+  <script src="montar.js" defer></script>
   <script src="app.js" defer></script>
   <script src="cenas.js" defer></script>
   <script src="animacao.js" defer></script>

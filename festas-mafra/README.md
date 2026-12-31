@@ -1,12 +1,22 @@
 # Site de salgados brasileiros para festas, Mafra
 
-A pessoa diz quantos são, escolhe os produtos, o dia e a hora, deixa o nome e o telefone e paga com cartão pela SumUp. O negócio vê as encomendas pagas numa página própria.
+A pessoa monta as suas caixas, com os salgados e os molhos que quiser, ou diz quantos são e o site faz a conta. Escolhe o dia e a hora, deixa o nome e o telefone e paga com cartão pela SumUp. O negócio vê as encomendas pagas numa página própria.
 
 | Pasta | O que tem |
 |---|---|
 | `site/` | as páginas: início, confirmação (`obrigado.html`), encomendas do negócio (`encomendas.html`) e condições de venda (`condicoes.html`) |
 | `netlify/functions/` e `servidor/` | o servidor: cobra pela SumUp, guarda as encomendas e avisa |
 | `testes/` | testes do servidor, com imitações da SumUp e do email |
+
+## Em teste e aberto ao público
+
+Enquanto está em teste, o site diz no cimo de cada página que as encomendas não contam e pede às pesquisas que não o mostrem. Para abrir ao público, depois de preencher o que falta na tabela de baixo e de ter as chaves verdadeiras:
+
+1. apagar a linha `<aside class="faixa">` em `index.html`, `obrigado.html` e `encomendas.html`;
+2. apagar `X-Robots-Tag` do primeiro bloco de `netlify.toml` (os das páginas de encomendas ficam);
+3. publicar outra vez.
+
+O `npm test` falha se só uma parte disto for feita.
 
 ## Pôr a funcionar
 
@@ -30,7 +40,7 @@ Se a SumUp responder `checkout_payments_not_allowed`, é preciso pedir-lhe que l
 
 ## No dia a dia
 
-- As encomendas pagas aparecem em `/encomendas.html`, com nome, telefone, produtos, dia, hora, morada e notas.
+- As encomendas pagas aparecem em `/encomendas.html`, com nome, telefone, produtos, dia, hora, morada e notas. Por baixo de cada caixa está o que o cliente escolheu para lá pôr.
 - **Concluir** tira a encomenda da lista das que estão por entregar. Fica no fundo da página, onde se pode voltar atrás ou apagar.
 - Para cancelar, devolver o dinheiro no painel da SumUp e carregar em **Concluir**.
 - Os dados de cada encomenda apagam-se sozinhos 90 dias depois do dia marcado. As que não foram pagas apagam-se ao fim de dois dias. Se mudar estes prazos em `servidor/pagamento.mjs`, mude também `condicoes.html`.
@@ -43,27 +53,37 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 
 | O quê | O que lá está agora | Onde |
 |---|---|---|
-| WhatsApp | 351000000000 | procurar e substituir em toda a página, mais o número escrito no rodapé |
-| Email, morada, horário, NIF | exemplos | rodapé |
+| WhatsApp | 935 700 946 | as cinco ligações `wa.me/351935700946`, o número escrito no rodapé e `condicoes.html` |
+| Morada | Rua Nossa Senhora da Paz, Mafra. Faltam o número da porta e o código postal | rodapé (`#loja`) e `condicoes.html` |
+| Dias e horas para entregar ou levantar | segunda a sábado, das 9h às 19h: confirmar | rodapé, valores com `data-regra` |
+| Email e NIF | por preencher | rodapé; o NIF também em `condicoes.html` |
 | Nome legal de quem vende | por preencher | `condicoes.html`, "Quem vende" |
 | Mudar ou cancelar | grátis até 48 horas antes | "Perguntas" e `condicoes.html`: confirmar |
 | Preços dos salgados por sabor e dos doces | exemplos | dentro de `<strong>` em cada produto |
 | Embalagem e saco | não se cobram (na Glovo são 0,37 € e 0,10 €) | se quiser cobrá-los, somar ao preço das caixas |
-| Mínimo, taxa, entrega grátis, antecedência | 15 €, 3 €, 40 €, 48 horas | valores com `data-regra` |
-| Dias e horas para entregar ou levantar | terça a domingo, das 10h às 19h | rodapé, valores com `data-regra` |
+| Mínimo sem caixas, taxa, entrega grátis, antecedência | 15 €, 3 €, 40 €, 48 horas | valores com `data-regra` |
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
 | Localidades | 7 | `#localidades` (a lista da encomenda vem daqui) |
 | Alergénios | texto geral | "Perguntas": confirmar com os ingredientes reais |
-| Aviso "Site em preparação" | visível | rodapé: apagar no fim |
+| Avisos "Site em teste" e "Site em preparação" | visíveis | cimo das páginas (ver "Em teste e aberto ao público") e rodapé: apagar no fim |
 | Imagem das partilhas | `img/partilha.jpg` | `og:image`: precisa do endereço completo (`https://…/img/partilha.jpg`) |
 
-## Caixas e molhos
+## Caixas à escolha
 
-Cada caixa traz um número certo de molhos, lido do texto do produto (`data-molhos`). Quando o cliente junta uma caixa, os molhos entram sozinhos na encomenda, repartidos pelos sabores, e ele troca-os como quiser. Os que passarem desse número pagam-se ao preço de cada molho. Se escolher menos, a encomenda diz quantos ficam à escolha da loja.
+Cada pessoa escolhe o tamanho da caixa, os salgados e os molhos. O preço é o do tamanho, seja qual for a escolha. Uma caixa chega para encomendar; o mínimo só conta para encomendas sem caixas. Os molhos da lista de molhos são extras e pagam-se à parte.
 
-A conta da festa enche-se com a caixa maior; o que falta vai na caixa mais pequena que chegue (`data-salgados`).
+| Para mudar | Onde, no `index.html` |
+|---|---|
+| Quantos salgados e quantos molhos leva cada tamanho | no texto da caixa, em `data-salgados` e `data-molhos` |
+| De quantos em quantos se escolhem os salgados | `data-passo`: 5, e 2 na Individual. O número de salgados da caixa tem de se dividir por ele, senão escolhem-se um a um |
+| Que salgados se podem escolher | a lista com `data-sabor`, na janela `#montar` |
+| Que molhos se podem escolher | os produtos com `data-grupo="molhos"` |
 
-Para acrescentar um produto, copiar um que já exista e mudar o `id`, o `data-id` e as imagens.
+Para acrescentar um salgado, juntar uma linha à lista, com o nome no plural, e duas imagens com fundo transparente: `img/mini-<sabor>.webp`, com cinco peças lado a lado (1240 × 248 px), e `img/mini-<sabor>-g.webp`, com duas maiores (800 × 400 px), para a Box Individual. Para tirar um, apagar a linha. Uma encomenda deixada a meio com esse salgado acerta-se sozinha.
+
+A conta da festa enche-se com a caixa maior; o que falta vai na caixa mais pequena que chegue. Essas caixas levam um pouco de tudo e podem ser mudadas uma a uma na encomenda.
+
+Para acrescentar outro produto, copiar um que já exista e mudar o `id`, o `data-id` e as imagens.
 
 ## Valores que mudam em dois sítios
 
@@ -85,11 +105,15 @@ Foram geradas com inteligência artificial no Higgsfield. Não são fotografias 
 Para trocar uma, basta gravar por cima com o mesmo nome, em WebP com fundo transparente:
 
 - produtos e caixas: `img/<produto>-480.webp`, `-640.webp` e `-960.webp` (quadradas, vistas de cima)
+- caixas vazias, para montar: `img/vazia-<caixa>-760.webp` e `-1400.webp`
+- peças para montar: `img/mini-<sabor>.webp`, `img/mini-<sabor>-g.webp` e `img/taca-<molho>.webp` (460 px)
 - molhos: `img/molho-<sabor>.webp` (600 px)
 - bebidas: `img/bebida-<nome>.webp` (360 px)
 - bolo: `img/bolo-720.webp` e `-1300.webp`
 - caixa aberta: `img/caixa-720.webp` e `-1200.webp`
 - caixa atada: `img/embrulho-480.webp` e `-900.webp`
+
+O lugar de cada peça dentro das caixas vazias está em `lugares.js`, em frações da imagem. Se a fotografia de uma caixa vazia mudar de forma, esses números têm de ser refeitos. Uma caixa que não esteja nesse ficheiro escolhe-se na mesma, só não se vê a encher.
 
 Os originais, com 2048 px de lado, estão na conta do Higgsfield. O da caixa aberta tem cartão branco: o kraft foi pintado depois.
 
@@ -100,7 +124,8 @@ Estão em `animacao.js`; o site funciona sem esse ficheiro. Não correm em apare
 - As travessas chegam à mesa e as coxinhas caem na delas.
 - O bolo monta-se quando aparece no ecrã. Tocar nas velas apaga-as.
 - A caixa enche-se de salgados.
-- Ao juntar um produto, as peças saltam para a encomenda.
+- Ao montar uma caixa, cada salgado voa da lista para o seu lugar.
+- Ao juntar um produto ou uma caixa, as peças saltam para a encomenda.
 
 O bolo, a caixa e as coxinhas usam peças recortadas das próprias imagens (`*-pecas.webp`, `*-pecas-base.webp`, `soltos.webp`), com as posições em `cenas.js`. Se trocar a imagem inteira de um destes três sem trocar as peças, tire o `data-cena` correspondente no `index.html`: fica a imagem parada, sem salto no fim.
 
@@ -138,3 +163,11 @@ Os quatro molhos vêm de uma só imagem e as cinco bebidas de outra, cortadas de
 > Four identical small round bowls of plain white glazed porcelain with a thin rim, seen from directly above, in a square of two by two with a wide gap between them. Each bowl is filled almost to the rim with a different homemade dip, its surface softly swirled with the back of a spoon: creamy off-white garlic mayonnaise with chopped chives and cracked black pepper; velvety orange-yellow cheddar sauce with smoked paprika sprinkled across it; glossy, very dark brown American barbecue sauce; shiny, translucent amber-orange sweet-and-sour jelly with fine strips of orange peel, tiny cubes of apple and flecks of red chilli.
 
 > Five identical round tumblers of cold drink seen from directly above, each in the middle of its own round white paper lace doily, three in the top row and two in the bottom row, with wide gaps: cola; guaraná soda; lemon iced tea with one thin slice of lemon; peach iced tea with two thin wedges of ripe peach; still water. All with ice cubes. No straws, no bottles, no cans, no logo.
+
+Para montar as caixas no site há mais cinco imagens. Quatro são as próprias caixas esvaziadas, cada uma feita a partir da sua fotografia; muda só a conta do que se tira (*fifty snacks, all four dip cups* na Festa):
+
+> Edit Image 1: take everything out of the box, all twenty-five snacks, all three dip cups and every crumb. What is left is the same box, empty and clean: the same brown kraft cardboard walls and the same white greaseproof paper lining the bottom, lying flat and only slightly crinkled, evenly lit by the sun, with just the thin crisp shadow that the top wall and the left wall throw on the paper. Keep unchanged: the shape, size and position of the box in the frame, the kraft cardboard and its folded corners, the way the paper stands up a little along the walls, the straight-down camera, the hard sun from the upper left, the sharp focus and the transparent background. The paper is clean and dry, without grease stains or marks where the food was. No text, no logo, no other objects.
+
+A quinta tem os salgados soltos, cinco de cada, para recortar. As referências são a Box Amigos e a Box Individual. Para acrescentar um salgado, pedir uma fila só com ele:
+
+> This is the next photo of the same shoot as Images 1 and 2, with the same straight-down camera and the same hard sun from the upper left modelling each piece. The snacks from the boxes have been taken out and laid out one by one, like a specimen chart, so that each can be cut out on its own. Thirty bite-size snacks, each about four centimetres long, in six horizontal rows of five. There is a wide empty gap, almost as wide as a snack, on every side of every piece: no piece touches or overlaps another. Each row is one kind, and each of the five pieces in a row is slightly different from its neighbours, as food made by hand is. From top to bottom: Row 1: five coxinhas, teardrop-shaped fried chicken croquettes with a plump round base and a pointed tip, all with their points up, in a crisp golden breadcrumb crust. Row 2: five beef croquettes, short upright cylinders with rounded ends and a coarse crunchy dark-brown crumb. Row 3: five round cheese balls in a fine golden breadcrumb crust. Row 4: five cod croquettes, the same short upright cylinders in a lighter golden crumb with a few tiny flecks of parsley. Row 5: five mini meat pastries, square pillows of fried pastry with a blistered golden skin and crimped edges. Row 6: five mini sausage rolls in puff pastry, short upright rolls about four centimetres long: golden, glossy, flaky puff pastry wrapped once around a small cocktail sausage, with the reddish end of the sausage just showing at the top and at the bottom, brushed with egg and dotted with a few sesame seeds. All thirty pieces are fully visible inside the frame and in sharp focus, with true-to-life colour and natural texture. They are cut out cleanly on a transparent background: only the thirty snacks, with no tray, no paper, no plate and no cast shadow around them. No text, no logo, no hands, no sauce, no garnish.

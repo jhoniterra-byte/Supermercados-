@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const { euro, textoDia, textoHora, textoTelefone } = HaFesta;
+  const { euro, conteudo, textoDia, textoHora, textoTelefone } = HaFesta;
   const id = new URLSearchParams(location.search).get('e') || '';
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -45,11 +45,14 @@
   // a encomenda paga sai do carrinho deste aparelho
   function esvaziar() {
     try {
-      const g = JSON.parse(localStorage.getItem('ha-festa')) || {};
-      if (g.pendente === id) localStorage.setItem('ha-festa', JSON.stringify({ ...g, itens: {}, pendente: undefined }));
-      sessionStorage.removeItem('ha-festa-recado');
+      const g = JSON.parse(localStorage.getItem('ha-festa-2')) || {};
+      if (g.pendente === id) localStorage.setItem('ha-festa-2', JSON.stringify({ ...g, itens: {}, caixas: [], pendente: undefined }));
+      sessionStorage.removeItem('ha-festa-2-recado');
     } catch { /* sem armazenamento não há carrinho para esvaziar */ }
   }
+
+  // "1 × Box Amigos" e, por baixo, o que leva dentro
+  const oQueLeva = (l) => [`${l.qtd} × ${l.nome}`, ...conteudo(l).map((frase) => Object.assign(document.createElement('p'), { textContent: frase }))];
 
   const conversa = (e) => `${e.whatsapp}?text=${encodeURIComponent(`Olá! É sobre a encomenda ${e.codigo}, em nome de ${e.nome}.`)}`;
 
@@ -60,7 +63,7 @@
     linha('Quando', `${dia[0].toUpperCase()}${dia.slice(1)}, às ${textoHora(e.hora)}`);
     if (e.modo === 'entrega') linha('Entregamos em', `${e.morada}, ${e.localidade}`); else linha('Levanta em', e.loja);
     linha('Em nome de', [`${e.nome}, `, inteiro(textoTelefone(e.telefone))]);
-    linha('Encomendou', ...e.linhas.map((l) => `${l.qtd} × ${l.nome}`));
+    linha('Encomendou', ...e.linhas.map(oQueLeva));
     botao('Falar connosco no WhatsApp', conversa(e));
     botao('Voltar ao site', 'index.html', 'botao-texto');
   }
