@@ -60,7 +60,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   background: var(--ginja); color: var(--branco);
 }
 .cabecalho :focus-visible { outline-color: var(--gema); }
-.marca { font: 900 28px/1 var(--titulo); color: var(--rosa); text-decoration: none; padding: 10px 0; }
+.marca { flex: none; font: 900 28px/1 var(--titulo); color: var(--rosa); text-decoration: none; white-space: nowrap; padding: 10px 0; }
 .cabecalho nav { display: none; }
 .cabecalho a:not(.marca) { text-decoration: none; font-weight: 600; padding: 11px 0; }
 .cabecalho a:not(.marca):hover { text-decoration: underline; }
@@ -459,8 +459,10 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 
   .perguntas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); padding-block: 96px 108px; gap: 48px; }
   .rodape { padding-block: 84px 72px; }
+}
 
-  /* a encomenda passa para dentro da barra */
+/* a encomenda passa para dentro da barra, quando há lugar para ela ao lado do menu */
+@media (min-width: 1240px) {
   .pilula { top: 10px; right: var(--margem); bottom: auto; min-width: 0; width: 280px; min-height: 52px; border: 0; background: var(--gema); color: var(--ginja); box-shadow: none; }
   .pilula:hover { background: #FFDA74; }
   .com-encomenda .cabecalho-contacto { margin-right: 304px; }
