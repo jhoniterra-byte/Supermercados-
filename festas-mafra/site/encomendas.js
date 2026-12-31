@@ -26,18 +26,25 @@
   /* ---------- Desenhar ---------- */
   const botao = (texto, aoCarregar, classe = 'botao') => el('button', { type: 'button', className: classe, textContent: texto, onclick: aoCarregar });
 
-  async function mudar(acao, e, dito) {
+  // guardar demora um ou dois segundos: o botão di-lo logo e não aceita outro toque
+  async function mudar(acao, e, dito, { currentTarget: b }) {
+    const botoes = [...b.parentElement.children];
+    const antes = b.textContent;
+    botoes.forEach((x) => { x.disabled = true; });
+    b.textContent = 'Um momento…';
     let r;
     try { r = await pedir({ acao, id: e.id }); } catch { r = {}; }
     await carregar();
+    botoes.forEach((x) => { x.disabled = false; });
+    b.textContent = antes;
     if (r.estado === 401) return;
     $('aviso').textContent = r.estado === 200 ? dito : 'Não ficou feito. Veja como está a encomenda e tente outra vez.';
     $('aviso').focus();
   }
 
   function apagar(e) {
-    const b = botao('Apagar', () => {
-      if (b.dataset.certo) { mudar('apagar', e, `A encomenda de ${e.nome} foi apagada.`); return; }
+    const b = botao('Apagar', (toque) => {
+      if (b.dataset.certo) { mudar('apagar', e, `A encomenda de ${e.nome} foi apagada.`, toque); return; }
       b.dataset.certo = 'sim';
       b.textContent = 'Carregue outra vez para apagar';
     }, 'botao-texto');
@@ -58,8 +65,8 @@
         el('p', { className: 'pedido-onde', textContent: e.modo === 'entrega' ? `Entregar em ${e.morada}, ${e.localidade}` : 'Levanta na loja' }),
         el('p', { className: 'pedido-conta' }, `Pagou ${euro(e.total)}. Encomenda `, el('span', { className: 'inteiro', textContent: e.codigo }), `${e.recibo ? `, pagamento ${e.recibo} na SumUp` : ''}.`),
         el('div', { className: 'pedido-botoes' },
-          !concluida && botao('Concluir', () => mudar('concluir', e, `A encomenda de ${e.nome} passou para as concluídas.`)),
-          concluida && botao('Voltar a pôr por entregar', () => mudar('repor', e, `A encomenda de ${e.nome} voltou às que estão por entregar.`), 'botao-texto'),
+          !concluida && botao('Concluir', (toque) => mudar('concluir', e, `A encomenda de ${e.nome} passou para as concluídas.`, toque)),
+          concluida && botao('Voltar a pôr por entregar', (toque) => mudar('repor', e, `A encomenda de ${e.nome} voltou às que estão por entregar.`, toque), 'botao-texto'),
           concluida && apagar(e))));
   }
 
