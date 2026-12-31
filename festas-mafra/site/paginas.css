@@ -1,0 +1,60 @@
+/* Há Festa: confirmação, condições e página do negócio */
+
+.livro-aviso:focus { outline: none; }
+
+/* Confirmação */
+.confirma { background: var(--rosa); }
+.confirma-corpo { display: grid; justify-items: start; gap: 8px; padding: 0 var(--margem) 64px; overflow: hidden; }
+.confirma-foto { width: min(60vw, 330px); margin: 18px 0 0 -14px; }
+.confirma h1 { font-size: clamp(42px, 11.5vw, 60px); color: var(--ginja); }
+.confirma-nota { margin-top: 16px; max-width: 32em; font-size: 19px; line-height: 1.4; text-wrap: pretty; }
+.confirma-dados { display: grid; gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--ginja); }
+.confirma-dados dt { font-size: 16px; }
+.confirma-dados dd { font-weight: 700; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.confirma-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 30px; }
+.confirma-botoes .botao-texto { padding: 0; }
+
+/* Condições e privacidade */
+.folha { max-width: calc(700px + 2 * var(--margem)); padding: 40px var(--margem) 90px; }
+.folha h1 { font-size: clamp(40px, 9vw, 66px); color: var(--ginja); }
+.folha h1:not(:first-child) { margin-top: 76px; }
+.folha h2 { margin-top: 34px; font: 700 25px/1.15 var(--titulo); letter-spacing: 0; color: var(--ginja); }
+.folha p { margin-top: 10px; text-wrap: pretty; }
+.folha-voltar { padding-top: 34px; }
+
+/* Encomendas pagas, para o negócio */
+.livro .cabecalho { justify-content: space-between; }
+.livro-sair { min-height: 44px; border: 0; background: none; padding: 0 4px; font-weight: 600; }
+.livro-sair:hover { text-decoration: underline; }
+.livro-corpo { max-width: calc(860px + 2 * var(--margem)); padding: 34px var(--margem) 90px; }
+.livro h1 { font-size: clamp(42px, 9vw, 66px); color: var(--ginja); }
+.livro-aviso { margin-top: 14px; }
+.livro-entrada { display: grid; gap: 18px; justify-items: start; max-width: 360px; margin-top: 26px; }
+.livro-entrada .campo { width: 100%; }
+.livro-entrada .campo input:not([type="radio"]) { border-color: #DDA0AD; }
+.livro-dia { margin-top: 44px; font: 700 27px/1.15 var(--titulo); letter-spacing: 0; color: var(--ginja); }
+.pedido { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 28px; padding: 22px 0 24px; border-bottom: 2px solid var(--rosa); }
+.pedido-hora { font: 900 30px/1.1 var(--titulo); color: var(--ginja); }
+.pedido h3 { font: 700 24px/1.2 var(--texto); overflow-wrap: anywhere; }
+.pedido-contacto { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.pedido-contacto a { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pedido ul { margin: 4px 0 10px; font-size: 19px; line-height: 1.45; }
+.pedido-notas { justify-self: start; margin: 0 0 10px; padding: 8px 16px; border-radius: 14px; background: #FFE9A8; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
+.pedido-onde { overflow-wrap: anywhere; }
+.pedido-conta { color: var(--tinta-leve); font-size: 16px; }
+.pedido-botoes { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; }
+.pedido-botoes .botao { min-height: 48px; font-size: 17px; }
+.livro details { margin-top: 48px; }
+.livro summary { display: inline-flex; align-items: center; min-height: 48px; cursor: pointer; font: 700 23px/1.15 var(--titulo); color: var(--ginja); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+
+@media (min-width: 640px) {
+  .pedido { grid-template-columns: 96px minmax(0, 1fr); }
+  .pedido-hora { padding-top: 2px; }
+}
+
+@media (min-width: 1000px) {
+  .confirma-corpo { min-height: calc(100svh - var(--barra)); grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); align-items: center; gap: 4vw; padding: 48px var(--margem) 48px 0; }
+  .confirma-foto { width: 112%; max-width: none; margin: 0 0 0 -12%; }
+  .confirma h1 { font-size: clamp(60px, 6vw, 104px); }
+  .confirma-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; }
+}

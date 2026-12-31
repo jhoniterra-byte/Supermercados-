@@ -1,29 +1,70 @@
 # Site de salgados brasileiros para festas, Mafra
 
-Site de uma página, sem instalação: basta pôr esta pasta num alojamento. A pessoa diz quantos são, vê o que encomendar e quanto custa, ajusta as quantidades e envia o pedido já escrito pelo WhatsApp.
+A pessoa diz quantos são, escolhe os produtos, o dia e a hora, deixa o nome e o telefone e paga com cartão pela SumUp. O negócio vê as encomendas pagas numa página própria.
 
-Para ver no computador: `python3 -m http.server` dentro da pasta e abrir `http://localhost:8000`.
+| Pasta | O que tem |
+|---|---|
+| `site/` | as páginas: início, confirmação (`obrigado.html`), encomendas do negócio (`encomendas.html`) e condições de venda (`condicoes.html`) |
+| `netlify/functions/` e `servidor/` | o servidor: cobra pela SumUp, guarda as encomendas e avisa |
+| `testes/` | testes do servidor, com imitações da SumUp e do email |
 
-## Antes de publicar
+## Pôr a funcionar
 
-Está tudo em `index.html`, em texto normal.
+1. Na Netlify, criar um projeto a partir deste repositório, com **Base directory** `festas-mafra`. O resto está em `netlify.toml`.
+2. Na SumUp, criar uma chave em [me.sumup.com/settings/api-keys](https://me.sumup.com/settings/api-keys). Para experimentar sem dinheiro a sério, criar antes uma conta de teste (*sandbox*), nas definições de programador, e uma chave dessa conta.
+3. Na Netlify, em *Environment variables*, guardar os valores da tabela.
+4. Publicar outra vez: as variáveis só contam a partir da publicação seguinte.
+5. Fazer uma encomenda com um [cartão de teste da SumUp](https://developer.sumup.com/online-payments/testing/), por exemplo 4200 0000 0000 0091, com qualquer validade futura e CVV, e confirmar que aparece em `/encomendas.html`.
+6. Trocar a chave e o código pelos da conta verdadeira, publicar outra vez e fazer uma encomenda pequena a sério. Devolve-se depois no painel da SumUp.
+
+| Variável | O que é |
+|---|---|
+| `SUMUP_API_KEY` | a chave da SumUp (`sup_sk_…`), marcada como secreta |
+| `SUMUP_MERCHANT_CODE` | o código de comerciante da mesma conta, parecido com `MK01A8C2`. Segundo a ajuda da SumUp, aparece junto ao nome do negócio no painel ([me.sumup.com](https://me.sumup.com)), no canto superior esquerdo |
+| `PALAVRA_PASSE` | a palavra-passe de `/encomendas.html`, com 10 letras ou mais. Três ou quatro palavras ao acaso servem bem |
+| `RESEND_API_KEY` e `EMAIL_ENCOMENDAS` | opcionais: um email por cada encomenda paga, pela [Resend](https://resend.com). Sem domínio próprio, só envia para o email com que se criou a conta |
+
+Nenhum destes valores pode ficar escrito no repositório, que é público.
+
+Se a SumUp responder `checkout_payments_not_allowed`, é preciso pedir-lhe que ligue os pagamentos online na conta.
+
+## No dia a dia
+
+- As encomendas pagas aparecem em `/encomendas.html`, com nome, telefone, produtos, dia, hora, morada e notas.
+- **Concluir** tira a encomenda da lista das que estão por entregar. Fica no fundo da página, onde se pode voltar atrás ou apagar.
+- Para cancelar, devolver o dinheiro no painel da SumUp e carregar em **Concluir**.
+- Os dados de cada encomenda apagam-se sozinhos 90 dias depois do dia marcado. As que não foram pagas apagam-se ao fim de dois dias. Se mudar estes prazos em `servidor/pagamento.mjs`, mude também `condicoes.html`.
+
+## Antes de abrir ao público
+
+Os preços, as regras, o horário e as localidades estão só em `site/index.html`, em texto normal. A página e o servidor leem-nos de lá, por isso o valor cobrado é sempre o que o cliente vê.
 
 | O quê | O que lá está agora | Onde |
 |---|---|---|
-| Nome da loja | Há Festa (provisório) | `<title>`, `.marca`, `.rodape-marca` |
-| WhatsApp | 351000000000 | procurar e substituir em toda a página (4 ligações), mais o número escrito no rodapé |
+| WhatsApp | 351000000000 | procurar e substituir em toda a página, mais o número escrito no rodapé |
 | Email, morada, horário, NIF | exemplos | rodapé |
+| Nome legal de quem vende | por preencher | `condicoes.html`, "Quem vende" |
+| Mudar ou cancelar | grátis até 48 horas antes | "Perguntas" e `condicoes.html`: confirmar |
 | Loja na Glovo | página inicial da Glovo | secção "É para hoje?" |
 | Preços | exemplos | dentro de `<strong>` em cada produto |
 | Mínimo, taxa, entrega grátis, antecedência | 15 €, 3 €, 40 €, 48 horas | valores com `data-regra` |
+| Dias e horas para entregar ou levantar | terça a domingo, das 10h às 19h | rodapé, valores com `data-regra` |
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
 | Localidades | 7 | `#localidades` (a lista da encomenda vem daqui) |
-| Pagamento | MB WAY ou transferência | "Perguntas" |
 | Alergénios | texto geral | "Perguntas": confirmar com os ingredientes reais |
 | Aviso "Site em preparação" | visível | rodapé: apagar no fim |
 | Imagem das partilhas | `img/partilha.jpg` | `og:image`: precisa do endereço completo (`https://…/img/partilha.jpg`) |
 
-O `app.js` lê os preços e as regras da página, por isso cada valor muda-se num só sítio. As exceções são a frase "Contas feitas" no topo, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve acompanhar o `data-lote` do produto.
+Duas coisas acompanham estes valores à mão: a frase "Contas feitas" no topo, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
+
+## Como se paga
+
+1. `POST /api/pagar` verifica a encomenda com as mesmas regras da página (`site/regras.js`), abre um pagamento na SumUp e guarda a encomenda como `por-pagar`.
+2. O cliente paga na página da SumUp, que fica aberta 30 minutos. O cartão nunca passa por este site.
+3. A SumUp avisa `/api/sumup`. O aviso não chega como prova: o servidor pergunta à SumUp se foi pago e confere o valor. A página de confirmação e uma tarefa de hora a hora (`arrumar`) fazem a mesma pergunta, para o caso de o aviso se perder.
+4. As encomendas ficam no armazenamento da Netlify (Blobs), na União Europeia.
+
+Para testar o servidor: `npm install` e `npm test`, com Node 22 ou mais recente. Para correr o site completo no computador: `npx netlify-cli dev`.
 
 ## Imagens
 

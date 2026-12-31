@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Salgados brasileiros para festas em Mafra | Há Festa</title>
-  <meta name="description" content="Coxinhas, kibes, risoles, pão de queijo, brigadeiros e bolos de festa por encomenda em Mafra. Diga quantas pessoas são, veja o preço e envie o pedido pelo WhatsApp.">
+  <meta name="description" content="Coxinhas, kibes, risoles, pão de queijo, brigadeiros e bolos de festa por encomenda em Mafra. Diga quantas pessoas são, escolha o dia e pague no site.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7A0C2E">
   <meta name="color-scheme" content="light">
@@ -24,8 +24,8 @@
 
   <!--
     Tudo o que muda no negócio está escrito aqui, em texto normal:
-    preços (dentro de <strong>), regras (data-regra), contactos e localidades.
-    O app.js lê estes valores da página, por isso basta mudá-los uma vez, aqui.
+    preços (dentro de <strong>), regras e horário (data-regra), contactos e localidades.
+    A página e o servidor que cobra leem estes valores daqui, por isso basta mudá-los uma vez.
   -->
 
   <header class="cabecalho">
@@ -399,8 +399,8 @@
             <p>Use a conta da festa ou junte produto a produto. Aceitamos encomendas a partir de <span data-regra="minimo">15 €</span>.</p>
           </li>
           <li>
-            <h3>Envie pelo WhatsApp</h3>
-            <p>O pedido já vai escrito. Confirmamos a data e o total consigo.</p>
+            <h3>Marque o dia e pague</h3>
+            <p>Diga-nos o dia, a hora e o seu contacto, e pague no site com cartão. A encomenda fica logo confirmada.</p>
           </li>
           <li>
             <h3>Receba em casa ou levante</h3>
@@ -445,7 +445,11 @@
         </details>
         <details>
           <summary>Como se paga?</summary>
-          <p>Por MB WAY ou transferência, quando confirmarmos a encomenda.</p>
+          <p>No site, com cartão de débito ou crédito, na página segura da SumUp. Nós não vemos os dados do seu cartão. Se só usa MB WAY, crie um cartão MB NET na aplicação e pague com ele.</p>
+        </details>
+        <details>
+          <summary>Posso mudar ou cancelar?</summary>
+          <p>Até 48 horas antes, sim: fale connosco pelo WhatsApp e, se cancelar, devolvemos tudo o que pagou. Veja as <a href="condicoes.html">condições de venda</a>.</p>
         </details>
       </div>
     </section>
@@ -461,16 +465,17 @@
       </div>
       <div>
         <h2>Loja</h2>
-        <p>Rua por preencher, 00<br>2640-000 Mafra</p>
-        <p>Terça a domingo, das&nbsp;10h&nbsp;às&nbsp;19h</p>
+        <p id="loja">Rua por preencher, 00,<br> 2640-000 Mafra</p>
+        <p><span data-regra="dias">Terça a domingo</span>, das&nbsp;<span data-regra="abre">10h</span>&nbsp;às&nbsp;<span data-regra="fecha">19h</span></p>
       </div>
       <div>
         <h2>Informação</h2>
         <p><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></p>
+        <p><a href="condicoes.html">Condições e privacidade</a></p>
         <p>NIF 000 000 000</p>
       </div>
     </div>
-    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: o nome, os preços e os contactos são exemplos. O pedido segue pelo seu WhatsApp e fica guardado só no seu telemóvel ou computador.</p>
+    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: os preços e os contactos são exemplos.</p>
   </footer>
 
   <button class="pilula" id="abrir-encomenda" type="button" hidden>
@@ -494,50 +499,61 @@
         <ul class="linhas" id="enc-linhas"></ul>
 
         <div class="dados" id="enc-dados">
-          <p class="campo">
-            <label for="enc-data">Data da festa</label>
-            <input id="enc-data" name="data" type="date" required aria-describedby="erro-data">
-            <span class="erro" id="erro-data"></span>
+          <p class="campo campo--largo">
+            <label for="enc-nome">O seu nome</label>
+            <input id="enc-nome" name="nome" type="text" autocomplete="name" maxlength="80" required aria-describedby="erro-nome">
+            <span class="erro" id="erro-nome"></span>
+          </p>
+          <p class="campo campo--largo">
+            <label for="enc-telefone">Telefone</label>
+            <input id="enc-telefone" name="telefone" type="tel" autocomplete="tel" required aria-describedby="erro-telefone">
+            <span class="erro" id="erro-telefone"></span>
           </p>
           <p class="campo">
-            <label for="enc-pessoas">Número de pessoas</label>
-            <input id="enc-pessoas" name="pessoas" type="number" inputmode="numeric" min="1" max="500">
+            <label for="enc-dia">Dia</label>
+            <input id="enc-dia" name="dia" type="date" required aria-describedby="erro-dia">
+            <span class="erro" id="erro-dia"></span>
+          </p>
+          <p class="campo">
+            <label for="enc-hora">Hora</label>
+            <select id="enc-hora" name="hora" required aria-describedby="erro-hora"></select>
+            <span class="erro" id="erro-hora"></span>
           </p>
           <fieldset class="campo campo--largo escolha">
             <legend>Como recebe</legend>
             <label><input type="radio" name="modo" value="entrega" id="enc-entrega" checked><span>Entrega</span></label>
             <label><input type="radio" name="modo" value="levantamento" id="enc-levantamento"><span>Levanto na loja</span></label>
           </fieldset>
-          <p class="campo campo--largo" id="campo-zona">
-            <label for="enc-zona">Localidade</label>
-            <select id="enc-zona" name="zona" aria-describedby="erro-zona"><option value="">Escolha a localidade</option></select>
-            <span class="erro" id="erro-zona"></span>
+          <p class="campo campo--largo" id="campo-localidade">
+            <label for="enc-localidade">Localidade</label>
+            <select id="enc-localidade" name="localidade" aria-describedby="erro-localidade ajuda-localidade"><option value="">Escolha a localidade</option></select>
+            <span class="erro" id="erro-localidade"></span>
+            <span class="ajuda" id="ajuda-localidade">Não está na lista? <a href="https://wa.me/351000000000" target="_blank" rel="noopener">Pergunte-nos pelo WhatsApp</a>.</span>
+          </p>
+          <p class="campo campo--largo" id="campo-morada">
+            <label for="enc-morada">Morada</label>
+            <input id="enc-morada" name="morada" type="text" autocomplete="street-address" maxlength="160" placeholder="Rua, número e andar" aria-describedby="erro-morada">
+            <span class="erro" id="erro-morada"></span>
           </p>
           <p class="campo campo--largo">
-            <label for="enc-nome">O seu nome</label>
-            <input id="enc-nome" name="nome" type="text" autocomplete="name" required aria-describedby="erro-nome">
-            <span class="erro" id="erro-nome"></span>
+            <label for="enc-notas">Alergias, NIF ou outras notas <span>(opcional)</span></label>
+            <textarea id="enc-notas" name="notas" rows="2" maxlength="400" aria-describedby="erro-notas"></textarea>
+            <span class="erro" id="erro-notas"></span>
           </p>
-          <p class="campo campo--largo">
-            <label for="enc-notas">Alergias ou outras notas <span>(opcional)</span></label>
-            <textarea id="enc-notas" name="notas" rows="2"></textarea>
-          </p>
+          <p class="campo--largo ajuda">Pagamento com cartão, na página da SumUp. Ao pagar, aceita as <a href="condicoes.html">condições de venda</a>.</p>
+          <a class="campo--largo botao-texto" id="enc-whatsapp" href="https://wa.me/351000000000" target="_blank" rel="noopener">Prefiro combinar pelo WhatsApp</a>
         </div>
       </div>
 
       <div class="gaveta-fundo" id="enc-fundo">
-        <dl class="soma">
-          <div><dt>Produtos</dt><dd id="enc-produtos">0,00 €</dd></div>
-          <div><dt>Entrega</dt><dd id="enc-taxa">0,00 €</dd></div>
-          <div class="soma-total"><dt>Total estimado</dt><dd id="enc-total">0,00 €</dd></div>
-        </dl>
-        <p class="erro" id="erro-minimo" role="alert"></p>
-        <a class="botao botao--cheio" id="enc-enviar" href="https://wa.me/351000000000" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
-        <button class="botao-texto" type="button" id="enc-copiar">Copiar o pedido em texto</button>
+        <p class="erro" id="erro-geral" role="alert"></p>
+        <p id="enc-soma"></p>
+        <button class="botao botao--cheio" type="submit" id="enc-pagar">Pagar</button>
       </div>
     </form>
   </dialog>
 
+  <script src="regras.js" defer></script>
   <script src="app.js" defer></script>
   <script src="cenas.js" defer></script>
   <script src="animacao.js" defer></script>

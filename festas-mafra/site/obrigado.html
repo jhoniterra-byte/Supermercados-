@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <title>A sua encomenda | Há Festa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#7A0C2E">
+  <link rel="icon" href="img/icone.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paginas.css">
+</head>
+<body class="confirma">
+  <header class="cabecalho"><a class="marca" href="index.html">Há Festa</a></header>
+
+  <main class="confirma-corpo">
+    <img class="confirma-foto" src="img/embrulho-480.webp" srcset="img/embrulho-480.webp 480w, img/embrulho-900.webp 900w" sizes="(min-width: 1000px) 42vw, 60vw" width="900" height="900" alt="">
+    <div class="confirma-texto" id="resultado" aria-live="polite">
+      <h1 id="titulo">A confirmar o pagamento…</h1>
+      <p class="confirma-nota" id="nota">Costuma demorar poucos segundos.</p>
+      <dl class="confirma-dados" id="dados" hidden></dl>
+      <p class="confirma-botoes" id="botoes" hidden></p>
+    </div>
+  </main>
+
+  <script src="regras.js" defer></script>
+  <script src="obrigado.js" defer></script>
+</body>
+</html>
