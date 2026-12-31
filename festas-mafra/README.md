@@ -20,12 +20,12 @@ O `npm test` falha se só uma parte disto for feita.
 
 ## Pôr a funcionar
 
-O projeto já existe na conta da Netlify. Foi criado por envio dos ficheiros, sem ligação a este repositório, e está em teste. Enquanto não tiver as chaves, quem tenta pagar lê que o pagamento não está disponível.
+O projeto já existe na conta da Netlify. Foi criado por envio dos ficheiros, sem ligação a este repositório, e está em teste, com as chaves da conta de teste da SumUp. A 31 de dezembro de 2026 experimentaram-se com a SumUp os passos 1 a 4, um cartão recusado, sair sem pagar e encomendar outra vez. Falta o passo 5. Sem chaves, quem tenta pagar lê que o pagamento não está disponível.
 
 1. Na SumUp, nas definições de programador, criar uma conta de teste (*sandbox*) e uma chave dessa conta, em [me.sumup.com/settings/api-keys](https://me.sumup.com/settings/api-keys). Na conta de teste não se mexe em dinheiro.
 2. Na Netlify, em *Project configuration → Environment variables*, guardar os valores da tabela.
 3. Publicar outra vez: as variáveis só contam a partir da publicação seguinte.
-4. Fazer uma encomenda com um [cartão de teste da SumUp](https://developer.sumup.com/online-payments/testing/), por exemplo 4200 0000 0000 0091, com qualquer validade futura e CVV, e confirmar que aparece em `/encomendas.html`.
+4. Fazer uma encomenda com um [cartão de teste da SumUp](https://developer.sumup.com/online-payments/testing/), por exemplo 4200 0000 0000 0091, com qualquer validade futura e CVV, e confirmar que aparece em `/encomendas.html`. O 4000 0000 0000 0002 é recusado.
 5. Trocar a chave e o código pelos da conta verdadeira, publicar outra vez e fazer uma encomenda pequena a sério. Devolve-se depois no painel da SumUp.
 
 Para publicar, nesta pasta: `npx netlify-cli deploy --prod --site <nome do projeto>`. Se preferir que publique sozinho a cada alteração, ligue o projeto a este repositório na Netlify, com **Base directory** `festas-mafra`.
@@ -33,7 +33,7 @@ Para publicar, nesta pasta: `npx netlify-cli deploy --prod --site <nome do proje
 | Variável | O que é |
 |---|---|
 | `SUMUP_API_KEY` | a chave da SumUp (`sup_sk_…`), marcada como secreta |
-| `SUMUP_MERCHANT_CODE` | o código de comerciante da mesma conta, parecido com `MK01A8C2`. Segundo a ajuda da SumUp, aparece junto ao nome do negócio no painel ([me.sumup.com](https://me.sumup.com)), no canto superior esquerdo |
+| `SUMUP_MERCHANT_CODE` | o código de comerciante da mesma conta, parecido com `MK01A8C2`. O painel pode chamar-lhe *Merchant ID*. Segundo a ajuda da SumUp, aparece junto ao nome do negócio ([me.sumup.com](https://me.sumup.com)), no canto superior esquerdo |
 | `PALAVRA_PASSE` | a palavra-passe de `/encomendas.html`, com 10 letras ou mais. Três ou quatro palavras ao acaso servem bem |
 | `RESEND_API_KEY` e `EMAIL_ENCOMENDAS` | opcionais: um email por cada encomenda paga, pela [Resend](https://resend.com). Sem domínio próprio, só envia para o email com que se criou a conta |
 

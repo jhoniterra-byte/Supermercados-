@@ -56,6 +56,14 @@
 
   const conversa = (e) => `${e.whatsapp}?text=${encodeURIComponent(`Olá! É sobre a encomenda ${e.codigo}, em nome de ${e.nome}.`)}`;
 
+  const voltarAPagar = () => botao('Voltar à encomenda', 'index.html#encomenda');
+
+  // quem saiu da página de pagamento sem pagar não tem de esperar pelo banco
+  function talvezTenhaSaido() {
+    $('nota').textContent = 'Costuma demorar poucos segundos. Se saiu sem pagar, pode voltar já à encomenda.';
+    voltarAPagar();
+  }
+
   function paga(e) {
     esvaziar();
     dizer('Está encomendado.', `Recebemos o pagamento de ${euro(e.total)}. O número da encomenda é `, inteiro(e.codigo), '. Guarde esta página como comprovativo.');
@@ -70,15 +78,20 @@
 
   function porPagar(e) {
     dizer('O pagamento não ficou feito.', 'A encomenda continua guardada: pode voltar e pagar. Se o seu banco já mostra a cobrança, não pague outra vez e fale connosco.');
-    botao('Voltar à encomenda', 'index.html#encomenda');
+    if (!$('botoes').children.length) voltarAPagar();
     botao('Falar connosco no WhatsApp', conversa(e), 'botao-texto');
   }
 
   (async () => {
     let e = await pedir();
     for (let vez = 0; vez < 8 && !e.paga && e.motivo !== 'nao-existe'; vez++) { // o banco pode demorar uns segundos a confirmar
+      if (vez === 1 && e.codigo) talvezTenhaSaido();
       await espera(2000);
       e = await pedir();
+    }
+    if (e.paga || !e.codigo) { // o botão de voltar à encomenda já não serve
+      $('botoes').replaceChildren();
+      $('botoes').hidden = true;
     }
     if (e.paga) paga(e);
     else if (e.codigo) porPagar(e);
