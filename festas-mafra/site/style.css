@@ -578,6 +578,12 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .com-encomenda .cabecalho-contacto { margin-right: 304px; }
 }
 
+/* no plano gratuito a Netlify põe um selo dela no canto de baixo: a pílula fica por cima dele */
+@media (max-width: 1339.98px) {
+  body:has(> #nl-badge-frame) .pilula { bottom: max(68px, calc(14px + env(safe-area-inset-bottom))); }
+  body:has(> #nl-badge-frame) .rodape { padding-bottom: 164px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .travessa, .travessa[data-fora], .prato-foto { transition: none; }

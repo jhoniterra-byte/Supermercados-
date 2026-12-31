@@ -20,12 +20,15 @@ O `npm test` falha se só uma parte disto for feita.
 
 ## Pôr a funcionar
 
-1. Na Netlify, criar um projeto a partir deste repositório, com **Base directory** `festas-mafra`. O resto está em `netlify.toml`.
-2. Na SumUp, criar uma chave em [me.sumup.com/settings/api-keys](https://me.sumup.com/settings/api-keys). Para experimentar sem dinheiro a sério, criar antes uma conta de teste (*sandbox*), nas definições de programador, e uma chave dessa conta.
-3. Na Netlify, em *Environment variables*, guardar os valores da tabela.
-4. Publicar outra vez: as variáveis só contam a partir da publicação seguinte.
-5. Fazer uma encomenda com um [cartão de teste da SumUp](https://developer.sumup.com/online-payments/testing/), por exemplo 4200 0000 0000 0091, com qualquer validade futura e CVV, e confirmar que aparece em `/encomendas.html`.
-6. Trocar a chave e o código pelos da conta verdadeira, publicar outra vez e fazer uma encomenda pequena a sério. Devolve-se depois no painel da SumUp.
+O projeto já existe na conta da Netlify. Foi criado por envio dos ficheiros, sem ligação a este repositório, e está em teste. Enquanto não tiver as chaves, quem tenta pagar lê que o pagamento não está disponível.
+
+1. Na SumUp, nas definições de programador, criar uma conta de teste (*sandbox*) e uma chave dessa conta, em [me.sumup.com/settings/api-keys](https://me.sumup.com/settings/api-keys). Na conta de teste não se mexe em dinheiro.
+2. Na Netlify, em *Project configuration → Environment variables*, guardar os valores da tabela.
+3. Publicar outra vez: as variáveis só contam a partir da publicação seguinte.
+4. Fazer uma encomenda com um [cartão de teste da SumUp](https://developer.sumup.com/online-payments/testing/), por exemplo 4200 0000 0000 0091, com qualquer validade futura e CVV, e confirmar que aparece em `/encomendas.html`.
+5. Trocar a chave e o código pelos da conta verdadeira, publicar outra vez e fazer uma encomenda pequena a sério. Devolve-se depois no painel da SumUp.
+
+Para publicar, nesta pasta: `npx netlify-cli deploy --prod --site <nome do projeto>`. Se preferir que publique sozinho a cada alteração, ligue o projeto a este repositório na Netlify, com **Base directory** `festas-mafra`.
 
 | Variável | O que é |
 |---|---|
@@ -65,6 +68,8 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
 | Localidades | 7 | `#localidades` (a lista da encomenda vem daqui) |
 | Alergénios | texto geral | "Perguntas": confirmar com os ingredientes reais |
+| Selo "Powered by Netlify" | aparece no canto de baixo, por o plano ser gratuito. O botão da encomenda sobe para não ficar tapado | desliga-se em *Project configuration → General*, [de graça nas contas criadas até 29 de outubro de 2026](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/) |
+| Limite do plano gratuito | [300 créditos por mês](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), gastos por visitas e publicações. Se acabarem, o site para até ao mês seguinte | ver o consumo na conta da Netlify antes de abrir |
 | Avisos "Site em teste" e "Site em preparação" | visíveis | cimo das páginas (ver "Em teste e aberto ao público") e rodapé: apagar no fim |
 | Imagem das partilhas | `img/partilha.jpg` | `og:image`: precisa do endereço completo (`https://…/img/partilha.jpg`) |
 
@@ -94,7 +99,7 @@ Duas coisas acompanham os preços à mão: a frase "Contas feitas" no topo, que 
 1. `POST /api/pagar` verifica a encomenda com as mesmas regras da página (`site/regras.js`), abre um pagamento na SumUp e guarda a encomenda como `por-pagar`.
 2. O cliente paga na página da SumUp, que fica aberta 30 minutos. O cartão nunca passa por este site.
 3. A SumUp avisa `/api/sumup`. O aviso não chega como prova: o servidor pergunta à SumUp se foi pago e confere o valor. A página de confirmação e uma tarefa de hora a hora (`arrumar`) fazem a mesma pergunta, para o caso de o aviso se perder.
-4. As encomendas ficam no armazenamento da Netlify (Blobs), na União Europeia.
+4. As encomendas ficam no armazenamento da Netlify (Blobs), na União Europeia. O servidor corre nos Estados Unidos, porque o plano gratuito não deixa escolher; `condicoes.html` di-lo. Num plano pago, juntar `region: 'fra'` ao `config` de cada função e tirar essa frase: o `npm test` confirma que as duas coisas batem certo.
 
 Para testar o servidor: `npm install` e `npm test`, com Node 22 ou mais recente. Para correr o site completo no computador: `npx netlify-cli dev`.
 

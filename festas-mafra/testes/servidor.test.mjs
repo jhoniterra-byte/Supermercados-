@@ -396,6 +396,27 @@ describe('regras', () => {
     assert.deepEqual([avisa('obrigado'), avisa('encomendas'), escondido], Array(3).fill(avisa('index')));
   });
 
+  // a Netlify abre as páginas também sem ".html", e cada endereço só tem as regras escritas para ele
+  test('as páginas com dados pessoais têm as mesmas regras com e sem .html', () => {
+    const blocos = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8').split('[[headers]]');
+    const regrasDe = (caminho) => blocos.find((b) => b.includes(`for = "${caminho}"\n`))?.split('[headers.values]')[1].match(/^ {4}\S.*$/gm).sort();
+    for (const pagina of ['/obrigado', '/encomendas']) {
+      const completas = regrasDe(`${pagina}.html`);
+      assert.ok(['no-store', 'no-referrer', "default-src 'self'", 'noindex'].every((r) => completas.some((linha) => linha.includes(r))));
+      assert.deepEqual(regrasDe(pagina), completas);
+    }
+  });
+
+  // no plano gratuito, a Netlify corre as funções nos Estados Unidos; num plano pago, junta-se `region: 'fra'` a cada uma
+  test('a página de privacidade diz a verdade sobre onde andam os dados', async () => {
+    const texto = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const funcoes = await Promise.all(['pagar', 'sumup', 'encomenda', 'encomendas', 'arrumar'].map((f) => import(`../netlify/functions/${f}.mjs`)));
+    const passamPelosEUA = !funcoes.every((f) => ['fra', 'dub'].includes(f.config.region));
+    assert.match(texto('servidor/arquivo.mjs'), /region: 'eu-central-1'/);
+    assert.match(texto('site/condicoes.html'), /guardadas em servidores na União Europeia/);
+    assert.equal(texto('site/condicoes.html').includes('Estados Unidos'), passamPelosEUA);
+  });
+
   test('os preços da página leem-se todos', () => {
     assert.ok(ementa.produtos.length > 0);
     assert.ok(ementa.produtos.every((p) => Number.isInteger(p.preco) && p.preco > 0));
