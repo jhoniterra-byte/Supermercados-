@@ -42,13 +42,15 @@
   function lerPagina(raiz) {
     const escrito = (nome) => texto(raiz.querySelector(`[data-regra="${nome}"]`));
     const produtos = [];
-    raiz.querySelectorAll('.prato').forEach((el) => {
+    raiz.querySelectorAll('[data-id]').forEach((el) => {
       const p = {
         id: el.getAttribute('data-id'),
         nome: texto(el.querySelector('h3')),
         grupo: el.getAttribute('data-grupo'),
         lote: Number(el.getAttribute('data-lote')),
         preco: centimos(texto(el.querySelector('.preco strong'))),
+        salgados: inteiro(texto(el.querySelector('[data-salgados]'))) || 0, // quantos traz a caixa
+        molhos: inteiro(texto(el.querySelector('[data-molhos]'))) || 0, // quantos estão incluídos na caixa
       };
       if (p.id && p.nome && p.lote > 0 && p.preco > 0) produtos.push(p);
       else console.warn(`Há Festa: preço por ler em "${p.nome || p.id}".`);
@@ -77,11 +79,19 @@
 
   /* ---------- Contas ---------- */
   function contas(itens, modo, { produtos, regras }) {
-    const linhas = produtos.filter((p) => itens[p.id] > 0)
-      .map((p) => ({ id: p.id, nome: p.nome, qtd: itens[p.id] * p.lote, total: itens[p.id] * p.preco }));
+    const pedidos = produtos.filter((p) => itens[p.id] > 0);
+    // as caixas trazem molhos: só se pagam os que passarem desse número
+    const incluidos = pedidos.reduce((s, p) => s + itens[p.id] * p.molhos, 0);
+    let porEscolher = incluidos;
+    const linhas = pedidos.map((p) => {
+      const oferecidos = p.grupo === 'molhos' ? Math.min(itens[p.id], porEscolher) : 0;
+      porEscolher -= oferecidos;
+      return { id: p.id, nome: p.nome, qtd: itens[p.id] * p.lote, total: (itens[p.id] - oferecidos) * p.preco };
+    });
+    if (porEscolher) linhas.push({ id: 'surpresa', nome: 'Molho à nossa escolha', qtd: porEscolher, total: 0 });
     const soma = linhas.reduce((s, l) => s + l.total, 0);
     const entrega = modo === 'entrega' && soma > 0 && soma < regras.gratis ? regras.entrega : 0;
-    return { linhas, produtos: soma, entrega, total: soma + entrega };
+    return { linhas, incluidos, porEscolher, produtos: soma, entrega, total: soma + entrega };
   }
 
   /* ---------- Dias e horas ---------- */
@@ -174,10 +184,10 @@
       if (Number.isInteger(lotes) && lotes >= 0 && lotes <= MAX_LOTES) itens[id] = lotes;
       else erros.itens = 'Confirme as quantidades.';
     });
-    const conta = contas(itens, p.modo, ementa);
-    if (conta.produtos < regras.minimo) erros.minimo = `Faltam ${euro(regras.minimo - conta.produtos)} para o mínimo de ${euro(regras.minimo)}.`;
+    const { linhas, produtos: soma, entrega, total } = contas(itens, p.modo, ementa);
+    if (soma < regras.minimo) erros.minimo = `Faltam ${euro(regras.minimo - soma)} para o mínimo de ${euro(regras.minimo)}.`;
 
-    return { erros, pedido: { ...p, ...conta } };
+    return { erros, pedido: { ...p, linhas, entrega, total } };
   }
 
   globalThis.HaFesta = {

@@ -37,6 +37,8 @@ Se a SumUp responder `checkout_payments_not_allowed`, é preciso pedir-lhe que l
 
 ## Antes de abrir ao público
 
+As caixas, os molhos e as bebidas têm os nomes e os preços da loja Crunch & Dip na Glovo, lidos a 31 de dezembro de 2026. Os salgados por sabor, os docinhos e as outras sobremesas ainda têm preços de exemplo.
+
 Os preços, as regras, o horário e as localidades estão só em `site/index.html`, em texto normal. A página e o servidor leem-nos de lá, por isso o valor cobrado é sempre o que o cliente vê.
 
 | O quê | O que lá está agora | Onde |
@@ -45,8 +47,8 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 | Email, morada, horário, NIF | exemplos | rodapé |
 | Nome legal de quem vende | por preencher | `condicoes.html`, "Quem vende" |
 | Mudar ou cancelar | grátis até 48 horas antes | "Perguntas" e `condicoes.html`: confirmar |
-| Loja na Glovo | página inicial da Glovo | secção "É para hoje?" |
-| Preços | exemplos | dentro de `<strong>` em cada produto |
+| Preços dos salgados por sabor e dos doces | exemplos | dentro de `<strong>` em cada produto |
+| Embalagem e saco | não se cobram (na Glovo são 0,37 € e 0,10 €) | se quiser cobrá-los, somar ao preço das caixas |
 | Mínimo, taxa, entrega grátis, antecedência | 15 €, 3 €, 40 €, 48 horas | valores com `data-regra` |
 | Dias e horas para entregar ou levantar | terça a domingo, das 10h às 19h | rodapé, valores com `data-regra` |
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
@@ -55,7 +57,17 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 | Aviso "Site em preparação" | visível | rodapé: apagar no fim |
 | Imagem das partilhas | `img/partilha.jpg` | `og:image`: precisa do endereço completo (`https://…/img/partilha.jpg`) |
 
-Duas coisas acompanham estes valores à mão: a frase "Contas feitas" no topo, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
+## Caixas e molhos
+
+Cada caixa traz um número certo de molhos, lido do texto do produto (`data-molhos`). Quando o cliente junta uma caixa, os molhos entram sozinhos na encomenda, repartidos pelos sabores, e ele troca-os como quiser. Os que passarem desse número pagam-se ao preço de cada molho. Se escolher menos, a encomenda diz quantos ficam à escolha da loja.
+
+A conta da festa enche-se com a caixa maior; o que falta vai na caixa mais pequena que chegue (`data-salgados`).
+
+Para acrescentar um produto, copiar um que já exista e mudar o `id`, o `data-id` e as imagens.
+
+## Valores que mudam em dois sítios
+
+Duas coisas acompanham os preços à mão: a frase "Contas feitas" no topo, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
 
 ## Como se paga
 
@@ -72,12 +84,14 @@ Foram geradas com inteligência artificial no Higgsfield. Não são fotografias 
 
 Para trocar uma, basta gravar por cima com o mesmo nome, em WebP com fundo transparente:
 
-- produtos: `img/<produto>-480.webp`, `-640.webp` e `-960.webp` (quadradas, vistas de cima)
+- produtos e caixas: `img/<produto>-480.webp`, `-640.webp` e `-960.webp` (quadradas, vistas de cima)
+- molhos: `img/molho-<sabor>.webp` (600 px)
+- bebidas: `img/bebida-<nome>.webp` (360 px)
 - bolo: `img/bolo-720.webp` e `-1300.webp`
 - caixa aberta: `img/caixa-720.webp` e `-1200.webp`
 - caixa atada: `img/embrulho-480.webp` e `-900.webp`
 
-Os originais, com 2048 px de lado, estão na conta do Higgsfield.
+Os originais, com 2048 px de lado, estão na conta do Higgsfield. O da caixa aberta tem cartão branco: o kraft foi pintado depois.
 
 ## Animações
 
@@ -112,3 +126,15 @@ Para repetir uma imagem ou acrescentar um produto com o mesmo aspeto: modelo aut
 | bichosdepe | redonda | Thirty-seven bichos-de-pé, the Brazilian strawberry fudge sweets. Each one is a small ball about three centimetres across, strawberry pink all the way through, rolled in clear granulated sugar whose crystals sparkle in the sun, and sits in its own small fluted white paper cup. They stand in neat rings, close together with their paper cups touching, and not piled up. |
 | cupcakes | redonda | Seven cupcakes standing upright and seen from directly above, one in the centre and six around it, almost touching. Each cupcake is about seven centimetres across in a fluted paper case in deep wine red and carries a generous swirl of piped buttercream made with a star nozzle. The centre one has strawberry-pink cream; around it, vanilla-white and chocolate-brown swirls alternate. A few tiny coloured sugar sprinkles are scattered over the creams. |
 | mousses | redonda | Seven small round clear-glass dessert cups of chocolate mousse, seen from directly above, one in the centre and six around it, almost touching. Each cup is about seven centimetres across and filled almost to the rim with airy dark chocolate mousse whose surface shows tiny bubbles. On top of each sits one small rosette of whipped cream, one fresh raspberry leaning against it and a few curls of dark chocolate. |
+
+### Caixas, molhos e bebidas
+
+As caixas usam como referências a caixa aberta, as coxinhas e as bolinhas de queijo. Texto da Box Amigos; nas outras mudam a largura da caixa, as filas e os molhos (50 e 4, 15 e 2, 8 e 1):
+
+> This is the next photo of the same shoot as Images 1 to 3, with the same straight-down camera and the same hard sun from the upper left with short crisp shadows falling to the lower right. Two of the snacks are the same: the teardrop coxinhas of Image 2 and the round cheese balls of Image 3, here in a smaller bite size. The photo shows the bottom half of one takeaway box seen from directly above: a shallow open tray of brown kraft cardboard, a little wider than it is tall, with thin straight walls, its lid taken off. It is lined with plain white greaseproof paper that is slightly crinkled and stands up a little along the walls. On the left, twenty-five bite-size fried snacks, each about four centimetres long, lie in five neat horizontal rows of five, side by side, none on top of another. Each row is one kind, five pieces. From top to bottom: five coxinhas with their points up; five dark-brown beef croquettes, short upright cylinders with rounded ends and a coarse crunchy crumb; five round cheese balls; five golden cod croquettes, the same cylinder shape in a lighter golden crumb; five mini pastéis, square pillows of fried pastry with a blistered golden skin and crimped edges. On the right, in one vertical column with even gaps, stand three small round clear plastic dip cups without lids, all the same size, each filled to just below the rim. From top to bottom: creamy white garlic mayonnaise flecked with chopped chives; smooth orange-yellow cheddar sauce dusted with smoked paprika; glossy dark-brown barbecue sauce. The box is isolated on a transparent background: only the box and what is in it. No text, no logo, no label, no sticks, no hands, no napkins, no garnish.
+
+Os quatro molhos vêm de uma só imagem e as cinco bebidas de outra, cortadas depois. A referência é a fotografia das coxinhas:
+
+> Four identical small round bowls of plain white glazed porcelain with a thin rim, seen from directly above, in a square of two by two with a wide gap between them. Each bowl is filled almost to the rim with a different homemade dip, its surface softly swirled with the back of a spoon: creamy off-white garlic mayonnaise with chopped chives and cracked black pepper; velvety orange-yellow cheddar sauce with smoked paprika sprinkled across it; glossy, very dark brown American barbecue sauce; shiny, translucent amber-orange sweet-and-sour jelly with fine strips of orange peel, tiny cubes of apple and flecks of red chilli.
+
+> Five identical round tumblers of cold drink seen from directly above, each in the middle of its own round white paper lace doily, three in the top row and two in the bottom row, with wide gaps: cola; guaraná soda; lemon iced tea with one thin slice of lemon; peach iced tea with two thin wedges of ripe peach; still water. All with ice cubes. No straws, no bottles, no cans, no logo.

@@ -160,6 +160,9 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 /* Ementa: toalha aos quadrados com as travessas em cima */
 .ementa { --pano: var(--rosa); position: relative; background: var(--branco); }
 .ementa--doces { --pano: var(--gema); }
+.ementa--caixas { --pano: var(--ginja); }
+.ementa--caixas .qtd-juntar { color: var(--branco); }
+.ementa--caixas .qtd-juntar:hover { background: var(--ginja-escura); }
 .ementa-topo { padding: 64px var(--margem) 30px; }
 .ementa-topo h2, .encomendar h2, .perguntas h2 { color: var(--ginja); }
 .ementa-topo p { margin-top: 12px; font-size: 18px; text-wrap: balance; }
@@ -194,6 +197,26 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .prato-foto.toque { animation: toque .5s var(--saida); }
   @keyframes toque { 35% { rotate: 5deg; scale: 1.025; } }
 }
+
+/* Molhos e bebidas: tacinhas e copos vistos de cima */
+.extras { background: var(--rosa); padding: 60px var(--margem) 68px; }
+.extras h2 { color: var(--ginja); }
+.extras-topo p { margin-top: 12px; font-size: 18px; text-wrap: balance; }
+.extras-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 18px; margin-top: 24px; }
+.extra { display: flex; flex-direction: column; align-items: flex-start; }
+.extra .prato-foto { width: 100%; height: auto; margin: 0 0 12px; align-self: flex-start; }
+.extra h3 { font-weight: 700; font-size: clamp(21px, 1.95vw, 30px); line-height: 1.05; color: var(--ginja); }
+.extra .qtd-juntar { background: var(--ginja); color: var(--branco); }
+.extra .qtd-juntar:hover { background: var(--ginja-escura); }
+.extras .extras-sub { margin-top: 56px; font-size: clamp(32px, 3.4vw, 52px); }
+.extras-lista--bebidas { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 14px; }
+.extras-lista--bebidas .extra { display: grid; grid-template-columns: 64px minmax(0, 1fr) 122px; column-gap: 12px; align-items: center; padding: 8px 0; }
+.extras-lista--bebidas .prato-foto { grid-row: span 2; align-self: center; margin: 0; }
+.extras-lista--bebidas h3 { align-self: end; font-size: clamp(17px, 4.9vw, 20px); }
+.extras-lista--bebidas .prato-compra { display: contents; }
+.extras-lista--bebidas .preco { align-self: start; padding-top: 2px; }
+.extras-lista--bebidas .preco strong { font-size: 17px; }
+.extras-lista--bebidas .qtd { grid-area: 1 / 3 / 3; justify-self: end; margin: 0; }
 
 /* Bolo */
 .bolo { background: var(--ginja); color: var(--branco); overflow: hidden; }
@@ -297,6 +320,13 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 .linha-nome { font-weight: 700; line-height: 1.2; }
 .linha-preco { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--tinta-leve); }
 .linha .qtd-passos { display: inline-flex; grid-row: 1 / span 2; grid-column: 3; }
+.enc-molhos { margin-top: 18px; padding: 14px 16px 6px; border-radius: 14px; background: #FDE9ED; }
+.enc-molhos h3 { font-weight: 700; font-size: 22px; line-height: 1.1; color: var(--ginja); }
+.enc-molhos > p { margin-top: 4px; font-size: 16px; line-height: 1.4; text-wrap: pretty; }
+.enc-molhos .linha { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 0; border: 0; }
+.enc-molhos [aria-disabled="true"] { opacity: .4; }
+.enc-molhos .linha-preco { display: none; }
+.enc-molhos .qtd-passos { grid-area: 1 / 2; }
 .dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin-top: 26px; }
 .dados .campo input:not([type="radio"]), .dados .campo select, .dados .campo textarea { border-color: #DDA0AD; }
 .dados .campo :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--erro); }
@@ -382,6 +412,8 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .preco { font-size: 16px; }
   .preco strong { font-size: 23px; }
   .prato h3 { font-size: 29px; }
+  .extras-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .extras-lista--bebidas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
   .rodape-dados { grid-template-columns: repeat(3, 1fr); }
   .condicoes { grid-template-columns: repeat(2, max-content); gap: 14px 48px; }
   .topo-texto { max-width: 620px; }
@@ -428,6 +460,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .mesa-pano { left: 57.5%; top: 50%; }
 
   .ementa-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; padding-block: 84px 34px; }
+  .ementa-topo h2 { flex: none; }
   .ementa-topo p { margin: 0; font-size: 20px; }
 
   .toalha { grid-template-columns: repeat(2, minmax(0, 1fr)); --casa: min(25vw, 440px); background: repeating-conic-gradient(var(--pano) 0 25%, var(--branco) 0 50%) 50% 0 / calc(2 * var(--casa)) calc(2 * var(--casa)); padding-inline: max(0px, calc(50% - 2 * var(--casa))); }
@@ -441,6 +474,19 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .prato-compra { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; }
   .preco strong { display: block; font-size: clamp(22px, 1.8vw, 29px); line-height: 1.15; }
   .qtd { margin: 0; }
+
+  .extras { padding-block: 84px 92px; }
+  .extras-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; }
+  .extras-topo p { margin: 0; font-size: 20px; }
+  .extras-lista { gap: clamp(28px, 3.4vw, 56px); }
+  .extra .prato-compra { align-self: stretch; align-items: center; }
+  .extras-lista--bebidas { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 40px); margin-top: 26px; }
+  .extras-lista--bebidas .extra { display: flex; align-items: flex-start; padding: 0; }
+  .extras-lista--bebidas .prato-foto { width: 76%; align-self: flex-start; margin-bottom: 12px; }
+  .extras-lista--bebidas h3 { align-self: flex-start; font-size: clamp(20px, 1.6vw, 25px); }
+  .extras-lista--bebidas .prato-compra { display: block; }
+  .extras-lista--bebidas .preco strong { font-size: 20px; }
+  .extras-lista--bebidas .qtd { justify-self: start; margin-top: 12px; }
 
   .bolo { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; min-height: 660px; }
   .bolo-foto { width: 112%; margin: -2% -4% -6% -8%; }
@@ -463,7 +509,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 }
 
 /* a encomenda passa para dentro da barra, quando há lugar para ela ao lado do menu */
-@media (min-width: 1240px) {
+@media (min-width: 1340px) {
   .pilula { top: 10px; right: var(--margem); bottom: auto; min-width: 0; width: 280px; min-height: 52px; border: 0; background: var(--gema); color: var(--ginja); box-shadow: none; }
   .pilula:hover { background: #FFDA74; }
   .com-encomenda .cabecalho-contacto { margin-right: 304px; }

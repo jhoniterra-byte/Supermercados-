@@ -37,7 +37,10 @@ const calar = async (fazer) => {
 };
 
 const ementa = lerEmenta();
-const [produto] = ementa.produtos;
+const doGrupo = (grupo) => ementa.produtos.filter((p) => p.grupo === grupo);
+const [produto] = doGrupo('salgados');
+const [caixa] = doGrupo('caixas');
+const [molho, outroMolho] = doGrupo('molhos');
 const dia = regras.primeiroDia(ementa, Date.now() + 5 * DIA);
 const pedido = (mudar = {}) => {
   const p = { nome: 'Maria Silva', telefone: '912 345 678', dia, hora: '15:00', modo: 'entrega', localidade: ementa.localidades[1], morada: 'Rua das Flores, 12', notas: 'Sem amendoim', itens: { [produto.id]: 2 }, ...mudar };
@@ -92,6 +95,22 @@ describe('abrir o pagamento', () => {
     assert.equal(r.estado, 409);
     assert.equal(r.motivo, 'precos');
     assert.equal(falsa.pedidos.length, 0);
+  });
+
+  test('os molhos incluídos na caixa não se pagam; os que passarem desse número, sim', async () => {
+    const itens = { [caixa.id]: 1, [molho.id]: caixa.molhos - 1, [outroMolho.id]: 3 };
+    const r = await encomendar({ itens });
+    assert.equal(r.estado, 200);
+    assert.equal(Math.round(falsa.pedidos[0].corpo.amount * 100), caixa.preco + outroMolho.preco * 2 + ementa.regras.entrega);
+    const { encomenda: e } = await ler(r.id);
+    assert.deepEqual(e.linhas.map((l) => [l.nome, l.qtd, l.total]), [[caixa.nome, 1, caixa.preco], [molho.nome, caixa.molhos - 1, 0], [outroMolho.nome, 3, outroMolho.preco * 2]]);
+  });
+
+  test('os molhos que o cliente não escolheu seguem escritos na encomenda', async () => {
+    const r = await encomendar({ itens: { [caixa.id]: 2, [molho.id]: 1 } });
+    const { encomenda: e } = await ler(r.id);
+    assert.equal(e.total, caixa.preco * 2);
+    assert.deepEqual(e.linhas.at(-1), { id: 'surpresa', nome: 'Molho à nossa escolha', qtd: caixa.molhos * 2 - 1, total: 0 });
   });
 
   test('levantar na loja não pede morada nem cobra entrega', async () => {
@@ -299,6 +318,9 @@ describe('regras', () => {
   test('os preços da página leem-se todos', () => {
     assert.ok(ementa.produtos.length > 0);
     assert.ok(ementa.produtos.every((p) => Number.isInteger(p.preco) && p.preco > 0));
+    assert.equal(new Set(ementa.produtos.map((p) => p.id)).size, ementa.produtos.length);
+    assert.ok(doGrupo('caixas').every((p) => p.salgados > 0 && p.molhos > 0));
+    assert.ok(doGrupo('molhos').length > 0);
     assert.ok(ementa.localidades.length > 0);
   });
 });

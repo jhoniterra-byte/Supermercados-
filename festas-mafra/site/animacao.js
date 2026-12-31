@@ -341,16 +341,22 @@
 
   /* ---------- Juntar: os salgados saltam da travessa para a encomenda ---------- */
   const { folha: [folhaL, folhaA], pecas: SOLTOS } = window.CENAS.soltos;
+  const MISTOS = ['coxinhas', 'croquetes', 'bolinhas', 'croquetesclaros', 'pasteis']; // o que salta das caixas
   const pilula = $('#abrir-encomenda');
-  document.addEventListener('encomenda:juntou', ({ detail: { id, de } }) => {
-    const s = SOLTOS[id];
-    if (!s || !de) return;
+  const receber = () => {
+    pilula.classList.remove('recebe');
+    void pilula.offsetWidth;
+    pilula.classList.add('recebe');
+  };
+  document.addEventListener('encomenda:juntou', ({ detail: { id, caixa, de } }) => {
+    const soltos = caixa ? MISTOS.map((m) => SOLTOS[m]) : SOLTOS[id] && Array(5).fill(SOLTOS[id]);
+    if (!soltos) { receber(); return; } // molhos e bebidas
     const a = de.getBoundingClientRect();
     const b = pilula.getBoundingClientRect();
     const [x0, y0] = [a.left + a.width / 2, a.top + a.height / 2];
     const [x1, y1] = [b.left + b.width / 2, b.top + b.height / 2];
-    const f = Math.max(a.width / 860, 36 / Math.max(s[2], s[3])); // tamanho com que a peça aparece na travessa
-    for (let i = 0; i < 5; i += 1) {
+    soltos.forEach((s, i) => {
+      const f = Math.max(a.width / 860, 36 / Math.max(s[2], s[3])); // tamanho com que a peça aparece na travessa
       const el = document.createElement('i');
       el.className = 'salto';
       el.style.cssText = `width:${s[2] * f}px;height:${s[3] * f}px;background-size:${folhaL * f}px ${folhaA * f}px;background-position:${-s[0] * f}px ${-s[1] * f}px`;
@@ -364,12 +370,9 @@
       });
       el.animate(quadros, { duration: 640 + i * 30, delay: i * 55, fill: 'both' }).finished.then(() => {
         el.remove();
-        if (i !== 0 && i !== 4) return;
-        pilula.classList.remove('recebe');
-        void pilula.offsetWidth;
-        pilula.classList.add('recebe');
+        if (i === 0 || i === 4) receber();
       }).catch(() => el.remove());
-    }
+    });
   });
 
   /* ---------- Velas: apagam-se com um toque e voltam a acender ---------- */

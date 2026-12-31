@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Salgados brasileiros para festas em Mafra | Há Festa</title>
-  <meta name="description" content="Coxinhas, kibes, risoles, pão de queijo, brigadeiros e bolos de festa por encomenda em Mafra. Diga quantas pessoas são, escolha o dia e pague no site.">
+  <meta name="description" content="Caixas de mini-salgados com molhos artesanais, coxinhas, kibes, brigadeiros e bolos de festa por encomenda em Mafra. Escolha o dia e pague no site.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7A0C2E">
   <meta name="color-scheme" content="light">
@@ -20,7 +20,7 @@
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("anima")</script>
 </head>
 <body>
-  <a class="saltar" href="#salgados">Saltar para os produtos</a>
+  <a class="saltar" href="#caixas">Saltar para os produtos</a>
 
   <!--
     Tudo o que muda no negócio está escrito aqui, em texto normal:
@@ -31,6 +31,7 @@
   <header class="cabecalho">
     <a class="marca" href="#inicio">Há Festa</a>
     <nav aria-label="Secções do site">
+      <a href="#caixas">Caixas</a>
       <a href="#salgados">Salgados</a>
       <a href="#doces">Doces</a>
       <a href="#bolo">Bolo</a>
@@ -63,7 +64,7 @@
       </div>
 
       <div class="topo-texto">
-        <p class="topo-sub">Salgados brasileiros e docinhos de festa, por encomenda em Mafra.</p>
+        <p class="topo-sub">Salgados brasileiros com molhos artesanais e docinhos de festa, por encomenda em Mafra.</p>
 
         <div class="renda">
           <form class="contas-festa" id="calc" aria-label="Quanto encomendar">
@@ -81,7 +82,7 @@
               <label><input type="radio" name="modo" value="petisco" id="calc-petisco" checked><span>Sem refeição</span></label>
               <label><input type="radio" name="modo" value="refeicao" id="calc-refeicao"><span>Com refeição</span></label>
             </fieldset>
-            <p class="calc-resultado" id="calc-resultado">Contas feitas: <strong>250 salgados</strong> e <strong>100 docinhos</strong>, cerca de <strong>218&nbsp;€</strong>.</p>
+            <p class="calc-resultado" id="calc-resultado">Contas feitas: <strong>250 salgados</strong> com molhos e <strong>100 docinhos</strong>, cerca de <strong>197&nbsp;€</strong>.</p>
             <button class="botao" type="submit" id="calc-juntar">Pôr na encomenda</button>
             <p class="calc-nota" id="calc-nota">É só uma sugestão. Depois muda o que quiser.</p>
           </form>
@@ -89,10 +90,242 @@
       </div>
     </section>
 
+    <section class="ementa ementa--caixas" id="caixas" aria-labelledby="t-caixas">
+      <div class="ementa-topo">
+        <h2 id="t-caixas">As nossas caixas</h2>
+        <p>Os sabores dos molhos escolhem-se na encomenda.</p>
+      </div>
+      <ul class="toalha">
+        <li class="prato" id="p-festa" data-id="festa" data-grupo="caixas" data-lote="1">
+          <img class="prato-foto" src="img/festa-480.webp" srcset="img/festa-480.webp 480w, img/festa-640.webp 640w, img/festa-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 50 mini-salgados em filas e quatro molhos">
+          <div class="prato-texto">
+            <h3>Box Família&nbsp;/ Festa</h3>
+            <p class="prato-desc"><span data-salgados>50 mini-salgados</span> mistos e <span data-molhos>4 molhos</span> à escolha.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>24,90 €</strong> <span>a caixa</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="festa-juntar">Juntar caixa</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Família / Festa">
+                  <button class="qtd-menos" type="button" id="festa-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="festa-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-amigos" data-id="amigos" data-grupo="caixas" data-lote="1">
+          <img class="prato-foto" src="img/amigos-480.webp" srcset="img/amigos-480.webp 480w, img/amigos-640.webp 640w, img/amigos-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 25 mini-salgados em filas e três molhos">
+          <div class="prato-texto">
+            <h3>Box Amigos</h3>
+            <p class="prato-desc"><span data-salgados>25 mini-salgados</span> mistos e <span data-molhos>3 molhos</span> à escolha.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>13,90 €</strong> <span>a caixa</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="amigos-juntar">Juntar caixa</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Amigos">
+                  <button class="qtd-menos" type="button" id="amigos-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="amigos-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-dupla" data-id="dupla" data-grupo="caixas" data-lote="1">
+          <img class="prato-foto" src="img/dupla-480.webp" srcset="img/dupla-480.webp 480w, img/dupla-640.webp 640w, img/dupla-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com 15 mini-salgados em filas e dois molhos">
+          <div class="prato-texto">
+            <h3>Box Dupla</h3>
+            <p class="prato-desc"><span data-salgados>15 mini-salgados</span> e <span data-molhos>2 molhos</span> à escolha.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>8,90 €</strong> <span>a caixa</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="dupla-juntar">Juntar caixa</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Dupla">
+                  <button class="qtd-menos" type="button" id="dupla-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="dupla-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="prato" id="p-individual" data-id="individual" data-grupo="caixas" data-lote="1">
+          <img class="prato-foto" src="img/individual-480.webp" srcset="img/individual-480.webp 480w, img/individual-640.webp 640w, img/individual-960.webp 960w" sizes="(min-width: 760px) 27vw, 54vw" width="960" height="960" loading="lazy" decoding="async" alt="Caixa de cartão com oito mini-salgados à volta de um molho">
+          <div class="prato-texto">
+            <h3>Box Individual</h3>
+            <p class="prato-desc"><span data-salgados>8 mini-salgados</span> e <span data-molhos>1 molho</span> à escolha.</p>
+            <div class="prato-compra">
+              <p class="preco"><strong>5,90 €</strong> <span>a caixa</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="individual-juntar">Juntar caixa</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Box Individual">
+                  <button class="qtd-menos" type="button" id="individual-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="individual-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="extras" id="molhos" aria-labelledby="t-molhos">
+      <div class="extras-topo">
+        <h2 id="t-molhos">Mais molhos</h2>
+        <p>Artesanais, para juntar aos que já vêm nas caixas.</p>
+      </div>
+      <ul class="extras-lista">
+        <li class="extra" id="p-alho" data-id="alho" data-grupo="molhos" data-lote="1">
+          <img class="prato-foto" src="img/molho-alho.webp" width="600" height="600" loading="lazy" decoding="async" alt="Taça de maionese de alho com cebolinho por cima">
+          <h3>Garlic Crunch</h3>
+          <p class="prato-desc">Maionese de alho fresco com ervas finas.</p>
+          <div class="prato-compra">
+              <p class="preco"><strong>0,90 €</strong></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="alho-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Garlic Crunch">
+                  <button class="qtd-menos" type="button" id="alho-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="alho-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-cheddar" data-id="cheddar" data-grupo="molhos" data-lote="1">
+          <img class="prato-foto" src="img/molho-cheddar.webp" width="600" height="600" loading="lazy" decoding="async" alt="Taça de molho de queijo cheddar com paprica por cima">
+          <h3>Cheddar Melt</h3>
+          <p class="prato-desc">Queijo cheddar com paprica fumada.</p>
+          <div class="prato-compra">
+              <p class="preco"><strong>0,90 €</strong></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="cheddar-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Cheddar Melt">
+                  <button class="qtd-menos" type="button" id="cheddar-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="cheddar-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-barbecue" data-id="barbecue" data-grupo="molhos" data-lote="1">
+          <img class="prato-foto" src="img/molho-barbecue.webp" width="600" height="600" loading="lazy" decoding="async" alt="Taça de molho barbecue escuro e brilhante">
+          <h3>Smoked BBQ</h3>
+          <p class="prato-desc">Barbecue americano, escuro e fumado.</p>
+          <div class="prato-compra">
+              <p class="preco"><strong>0,90 €</strong></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="barbecue-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Smoked BBQ">
+                  <button class="qtd-menos" type="button" id="barbecue-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="barbecue-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-picante" data-id="picante" data-grupo="molhos" data-lote="1">
+          <img class="prato-foto" src="img/molho-picante.webp" width="600" height="600" loading="lazy" decoding="async" alt="Taça de geleia agridoce com pimenta, laranja e maçã">
+          <h3>Sweet &amp; Spicy</h3>
+          <p class="prato-desc">Geleia agridoce de pimenta suave, laranja e maçã.</p>
+          <div class="prato-compra">
+              <p class="preco"><strong>0,90 €</strong></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="picante-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Sweet &amp; Spicy">
+                  <button class="qtd-menos" type="button" id="picante-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="picante-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+      </ul>
+      <h2 class="extras-sub" id="t-bebidas">Para beber</h2>
+      <ul class="extras-lista extras-lista--bebidas" aria-labelledby="t-bebidas">
+        <li class="extra" id="p-cola" data-id="cola" data-grupo="bebidas" data-lote="1">
+          <img class="prato-foto" src="img/bebida-cola.webp" width="360" height="360" loading="lazy" decoding="async" alt="">
+          <h3>Coca-Cola</h3>
+          <div class="prato-compra">
+              <p class="preco"><strong>1,80 €</strong> <span>330 ml</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="cola-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Coca-Cola">
+                  <button class="qtd-menos" type="button" id="cola-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="cola-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-guarana" data-id="guarana" data-grupo="bebidas" data-lote="1">
+          <img class="prato-foto" src="img/bebida-guarana.webp" width="360" height="360" loading="lazy" decoding="async" alt="">
+          <h3>Guaraná Antárctica</h3>
+          <div class="prato-compra">
+              <p class="preco"><strong>1,80 €</strong> <span>330 ml</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="guarana-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Guaraná Antárctica">
+                  <button class="qtd-menos" type="button" id="guarana-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="guarana-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-limao" data-id="limao" data-grupo="bebidas" data-lote="1">
+          <img class="prato-foto" src="img/bebida-limao.webp" width="360" height="360" loading="lazy" decoding="async" alt="">
+          <h3>Ice Tea Limão</h3>
+          <div class="prato-compra">
+              <p class="preco"><strong>1,80 €</strong> <span>330 ml</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="limao-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Ice Tea Limão">
+                  <button class="qtd-menos" type="button" id="limao-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="limao-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-pessego" data-id="pessego" data-grupo="bebidas" data-lote="1">
+          <img class="prato-foto" src="img/bebida-pessego.webp" width="360" height="360" loading="lazy" decoding="async" alt="">
+          <h3>Ice Tea Pêssego</h3>
+          <div class="prato-compra">
+              <p class="preco"><strong>1,80 €</strong> <span>330 ml</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="pessego-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Ice Tea Pêssego">
+                  <button class="qtd-menos" type="button" id="pessego-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="pessego-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+        <li class="extra" id="p-agua" data-id="agua" data-grupo="bebidas" data-lote="1">
+          <img class="prato-foto" src="img/bebida-agua.webp" width="360" height="360" loading="lazy" decoding="async" alt="">
+          <h3>Água</h3>
+          <div class="prato-compra">
+              <p class="preco"><strong>1,80 €</strong> <span>500 ml</span></p>
+              <div class="qtd">
+                <button class="qtd-juntar" type="button" id="agua-juntar">Juntar</button>
+                <div class="qtd-passos" role="group" aria-label="Quantidade de Água">
+                  <button class="qtd-menos" type="button" id="agua-menos" aria-label="Tirar 1">−</button>
+                  <output class="qtd-num">0</output>
+                  <button class="qtd-mais" type="button" id="agua-mais" aria-label="Juntar mais 1">+</button>
+                </div>
+              </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
     <section class="ementa ementa--salgados" id="salgados" aria-labelledby="t-salgados">
       <div class="ementa-topo">
         <h2 id="t-salgados">Salgados</h2>
-        <p>Preços por 25 unidades, em tamanho de festa.</p>
+        <p>Para escolher sabor a sabor. Preços por 25 unidades.</p>
       </div>
       <ul class="toalha">
         <li class="prato" id="p-coxinhas" data-id="coxinhas" data-grupo="salgados" data-lote="25">
@@ -412,8 +645,8 @@
 
     <section class="glovo" aria-labelledby="t-glovo">
       <h2 id="t-glovo">É para hoje?</h2>
-      <p>Para um lanche de última hora, peça na nossa loja na Glovo.</p>
-      <a class="botao" href="https://glovoapp.com/pt/pt/" target="_blank" rel="noopener">Abrir a loja na Glovo</a>
+      <p>Para um lanche de última hora, peça na Glovo. Lá somos a Crunch&nbsp;&amp;&nbsp;Dip.</p>
+      <a class="botao" href="https://glovoapp.com/pt/pt/mafra/stores/crunch-dip-mfr" target="_blank" rel="noopener">Abrir a loja na Glovo</a>
     </section>
 
     <section class="entregas" id="entregas" aria-labelledby="t-entregas">
@@ -425,7 +658,7 @@
           <div><dt>Levantamento</dt><dd>Sem custo, na morada da loja em Mafra</dd></div>
         </dl>
       </div>
-      <img class="entregas-foto" src="img/embrulho-480.webp" srcset="img/embrulho-480.webp 480w, img/embrulho-900.webp 900w" sizes="(min-width: 1000px) 40vw, 90vw" width="900" height="900" loading="lazy" decoding="async" alt="Caixa branca atada com cordel vermelho e branco">
+      <img class="entregas-foto" src="img/embrulho-480.webp" srcset="img/embrulho-480.webp 480w, img/embrulho-900.webp 900w" sizes="(min-width: 1000px) 40vw, 90vw" width="900" height="900" loading="lazy" decoding="async" alt="Caixa de cartão atada com cordel vermelho e branco">
     </section>
 
     <section class="perguntas" id="perguntas" aria-labelledby="t-perguntas">
@@ -437,11 +670,11 @@
         </details>
         <details>
           <summary>Nunca provei salgados brasileiros. Por onde começo?</summary>
-          <p>Pela coxinha: é o salgado de festa mais conhecido do Brasil. Junte bolinhas de queijo, de que as crianças gostam, e brigadeiros para o fim.</p>
+          <p>Pela coxinha: é o salgado de festa mais conhecido do Brasil. Para provar vários de uma vez, peça a Box Amigos, com 25 mini-salgados mistos e 3 molhos.</p>
         </details>
         <details>
           <summary>Há convidados com alergias. O&nbsp;que devo saber?</summary>
-          <p>Quase todos os salgados levam trigo, ovo ou leite, e o cajuzinho leva amendoim. Diga-nos a alergia antes de encomendar e indicamos-lhe os ingredientes de cada produto.</p>
+          <p>Quase todos os salgados e molhos levam trigo, ovo ou leite, e o cajuzinho leva amendoim. Diga-nos a alergia antes de encomendar e indicamos-lhe os ingredientes de cada produto.</p>
         </details>
         <details>
           <summary>Como se paga?</summary>
@@ -475,7 +708,7 @@
         <p>NIF 000 000 000</p>
       </div>
     </div>
-    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: os preços e os contactos são exemplos.</p>
+    <p class="rodape-nota">Imagens ilustrativas. Site em preparação: os contactos e os preços dos salgados por sabor e dos doces são exemplos.</p>
   </footer>
 
   <button class="pilula" id="abrir-encomenda" type="button" hidden>
@@ -495,8 +728,13 @@
 
       <div class="gaveta-corpo">
         <p class="aviso" id="enc-aviso" role="status" hidden><span></span> <button type="button" id="enc-desfazer">Desfazer</button></p>
-        <p class="vazio" id="enc-vazio">Ainda não há nada aqui. Escolha nos <a href="#salgados" data-fecha>salgados</a> ou nos <a href="#doces" data-fecha>doces</a>.</p>
+        <p class="vazio" id="enc-vazio">Ainda não há nada aqui. Comece pelas <a href="#caixas" data-fecha>caixas</a>, pelos <a href="#salgados" data-fecha>salgados</a> ou pelos <a href="#doces" data-fecha>doces</a>.</p>
         <ul class="linhas" id="enc-linhas"></ul>
+        <section class="enc-molhos" id="enc-molhos" aria-labelledby="t-enc-molhos">
+          <h3 id="t-enc-molhos">Molhos</h3>
+          <p id="enc-molhos-nota"></p>
+          <ul id="enc-molhos-lista"></ul>
+        </section>
 
         <div class="dados" id="enc-dados">
           <p class="campo campo--largo">
