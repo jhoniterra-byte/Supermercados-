@@ -364,18 +364,18 @@
           if (pedido !== este) continue; // entretanto pediu-se outro
           $('.chamas', el).classList.remove('sopradas');
           if (velha) await levantar(velha);
+          nova.final = final;
+          esvaziar(nova); // o prato vazio tapa a fotografia enquanto ela muda
+          velha?.base.remove();
           vestir(final, este);
           el.dataset.cena = este.dataset.bolo;
           await final.decode();
-          nova.final = final;
-          esvaziar(nova);
-          velha?.base.remove();
           montar(nova);
           await nova.acabou;
         } catch { // sem as peças, muda só a fotografia
           await vestir(new Image(), este).decode().catch(() => {});
-          velha?.base.remove();
-          velha?.tela.remove();
+          $$('canvas, .cena-base', el).forEach((x) => x.remove());
+          cenaDe.delete(el);
           vestir(final, este);
           el.dataset.cena = este.dataset.bolo;
           el.classList.replace('a-montar', 'montado');
@@ -406,8 +406,13 @@
       let descanso = 0;
       setInterval(() => {
         if (!aPassar || aTrocar || document.hidden || cenaDe.has(el) || aVista(el) < 0.55) { descanso = 0; return; }
+        if (!descanso) { // o seguinte vai carregando enquanto se vê este
+          const seguinte = $('[aria-current]', lista)?.nextElementSibling || lista.firstElementChild;
+          new Image().src = `img/${seguinte.dataset.bolo}-pecas.webp`;
+          vestir(new Image(), seguinte);
+        }
         descanso += 0.4;
-        if (descanso < 3.2) return;
+        if (descanso < 2.6) return;
         descanso = 0;
         document.dispatchEvent(new Event('bolo:passar'));
       }, 400);

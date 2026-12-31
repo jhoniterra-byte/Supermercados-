@@ -238,17 +238,23 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 .bolo-parar:hover { background: rgb(255 255 255 / .26); }
 .bolo-parar::before { content: ""; display: block; width: 14px; height: 16px; margin: auto; background: linear-gradient(90deg, currentColor 36%, transparent 36% 64%, currentColor 64%); }
 .bolo-parar.parado::before { width: 15px; translate: 2px 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.bolo-lista { position: relative; display: flex; gap: 4px; margin-top: 34px; padding: 6px calc(var(--margem) - 8px) 26px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bolo-lista { position: relative; display: flex; align-items: flex-start; gap: 4px; margin-top: 34px; padding: 6px calc(var(--margem) - 8px) 26px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .bolo-lista::-webkit-scrollbar { display: none; }
-.bolo-opcao { flex: none; width: 104px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1.2; text-align: center; text-wrap: balance; }
+.bolo-opcao { flex: none; width: 104px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1.2; text-align: center; }
+.bolo-opcao span { display: inline-block; text-wrap: balance; }
 .bolo-opcao img { display: block; width: 76px; height: 76px; margin: 0 auto 7px; padding: 5px; border-radius: 50%; background: rgb(255 255 255 / .1); box-shadow: 0 0 0 3px transparent; transition: box-shadow .2s, background-color .2s; }
 .bolo-opcao:hover img { background: rgb(255 255 255 / .2); }
 .bolo-opcao[aria-current="true"] img { box-shadow: 0 0 0 3px var(--gema); }
 .bolo-opcao[aria-pressed="true"] { font-weight: 700; }
 .bolo-opcao[aria-pressed="true"] img { background: var(--gema); }
-@media (min-width: 700px) {
-  .bolo-lista { flex-wrap: wrap; justify-content: center; gap: 16px 2px; padding-inline: var(--margem) 12px; overflow: visible; }
-  .bolo-opcao { width: 92px; padding: 0 3px; }
+@media (min-width: 700px) { /* os sete numa fila */
+  .bolo-lista { display: grid; grid-template-columns: repeat(7, minmax(0, 92px)); justify-content: center; gap: 2px; padding-inline: var(--margem) 12px; overflow: visible; }
+  .bolo-opcao { width: auto; padding: 0; }
+  .bolo-opcao img { width: min(76px, 100%); height: auto; }
+}
+@media (min-width: 1000px) and (max-width: 1279.98px) { /* quatro e três */
+  .bolo-lista { display: flex; flex-wrap: wrap; row-gap: 16px; max-width: 446px; margin-inline: auto; padding-inline: 12px; }
+  .bolo-opcao { width: 104px; }
 }
 .bolo-texto { padding: 0 var(--margem) 64px; position: relative; }
 .bolo-texto > p { margin-top: 18px; font-size: 19px; max-width: 32em; text-wrap: pretty; }
