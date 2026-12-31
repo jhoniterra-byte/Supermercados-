@@ -20,7 +20,7 @@ O `npm test` falha se só uma parte disto for feita.
 
 ## Pôr a funcionar
 
-O projeto já existe na conta da Netlify. Foi criado por envio dos ficheiros, sem ligação a este repositório, e está em teste, com as chaves da conta de teste da SumUp. A 31 de dezembro de 2026 experimentaram-se com a SumUp os passos 1 a 4, um cartão recusado, sair sem pagar e encomendar outra vez. Falta o passo 5. Sem chaves, quem tenta pagar lê que o pagamento não está disponível.
+O projeto já existe na conta da Netlify. Foi criado por envio dos ficheiros, sem ligação a este repositório, e está em teste, com as chaves da conta de teste da SumUp. A 31 de dezembro de 2026 experimentou-se com a SumUp: pagar, um cartão recusado, sair sem pagar e encomendar outra vez. Falta ver essa encomenda em `/encomendas.html`, com a palavra-passe, e o passo 5. Sem chaves, quem tenta pagar lê que o pagamento não está disponível.
 
 1. Na SumUp, nas definições de programador, criar uma conta de teste (*sandbox*) e uma chave dessa conta, em [me.sumup.com/settings/api-keys](https://me.sumup.com/settings/api-keys). Na conta de teste não se mexe em dinheiro.
 2. Na Netlify, em *Project configuration → Environment variables*, guardar os valores da tabela.
