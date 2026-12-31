@@ -40,6 +40,13 @@
     return [...abertos];
   }
 
+  // o bolo vende-se ao quilo, com um peso mínimo e um máximo; null se a página não tiver bolo
+  function lerBolo(el) {
+    if (!el) return null;
+    const numero = (nome) => Number(el.getAttribute(`data-${nome}`));
+    return { preco: centimos(texto(el.querySelector('[data-regra="bolo"]'))), min: numero('min'), max: numero('max'), passo: numero('passo') };
+  }
+
   function lerPagina(raiz) {
     const escrito = (nome) => texto(raiz.querySelector(`[data-regra="${nome}"]`));
     const produtos = [];
@@ -69,11 +76,14 @@
     const dias = diasAbertos(escrito('dias'));
     const porLer = Object.keys(regras).filter((r) => Number.isNaN(regras[r]));
     if (!dias.length) porLer.push('dias');
+    const bolo = lerBolo(raiz.querySelector('#bolo'));
+    if (bolo && !(bolo.preco > 0 && bolo.passo > 0 && bolo.max > bolo.min)) porLer.push('bolo');
     if (porLer.length) throw new Error(`Há Festa: não consigo ler no index.html: ${porLer.join(', ')}.`);
     const localidades = texto(raiz.querySelector('#localidades')).replace(/\.$/, '').split(/,\s*|\s+e\s+(?=[^,]*$)/).filter(Boolean);
     return {
       produtos,
       sabores: [...raiz.querySelectorAll('[data-sabor]')].map((el) => ({ id: el.getAttribute('data-sabor'), nome: texto(el) })), // o que se pode pôr nas caixas
+      bolo,
       regras: { ...regras, dias },
       localidades,
       whatsapp: raiz.querySelector('a[href^="https://wa.me/"]').getAttribute('href').split('?')[0],
@@ -83,10 +93,11 @@
 
   /* ---------- Contas ----------
      Uma encomenda tem itens ({ produto: quantos lotes }) e caixas montadas pelo cliente
-     ([{ tipo, qtd, salgados: { sabor: quantos }, molhos: { molho: quantos } }], por caixa). O preço da caixa não depende do que leva. */
+     ([{ tipo, qtd, salgados: { sabor: quantos }, molhos: { molho: quantos } }], por caixa). O preço da caixa não depende do que leva.
+     Pode ter também um bolo ({ kg, sabor, tema }), que se paga pelo peso. */
   const osMolhos = (produtos) => produtos.filter((p) => p.grupo === 'molhos');
 
-  function contas({ itens, caixas }, modo, { produtos, sabores, regras }) {
+  function contas({ itens, caixas, bolo }, modo, { produtos, sabores, regras, bolo: aoQuilo }) {
     const dentro = (lista, quantos) => lista.filter(({ id }) => quantos[id]).map(({ id, nome }) => ({ nome, qtd: quantos[id] }));
     const linhas = caixas.map((c) => {
       const p = produtos.find(({ id }) => id === c.tipo);
@@ -95,6 +106,7 @@
     produtos.forEach((p) => {
       if (itens[p.id] > 0) linhas.push({ id: p.id, nome: p.nome, qtd: itens[p.id] * p.lote, total: itens[p.id] * p.preco });
     });
+    if (bolo) linhas.push({ id: 'bolo', nome: `Bolo de ${peso(bolo.kg)}`, qtd: 1, total: Math.round(bolo.kg * aoQuilo.preco), sabor: bolo.sabor, tema: bolo.tema });
     const soma = linhas.reduce((s, l) => s + l.total, 0);
     const entrega = modo === 'entrega' && soma > 0 && soma < regras.gratis ? regras.entrega : 0;
     return { linhas, produtos: soma, entrega, total: soma + entrega };
@@ -128,6 +140,8 @@
     return Boolean(p) && Number.isInteger(c.qtd) && c.qtd > 0 && c.qtd <= MAX_LOTES
       && certo(c.salgados, sabores, p.salgados, p.passo) && certo(c.molhos, osMolhos(produtos), p.molhos, 1);
   }
+
+  const pesoCerto = (kg, bolo) => typeof kg === 'number' && kg >= bolo.min && kg <= bolo.max && Number.isInteger(kg / bolo.passo);
 
   /* ---------- Dias e horas ---------- */
   // hora de Lisboa como texto que se pode comparar: "2027-01-10T15:00"
@@ -163,12 +177,14 @@
   const textoDia = (dia) => porExtenso.format(meioDia(dia));
   const textoHora = (h) => h.replace(/^0/, '').replace(':00', 'h').replace(':', 'h');
 
+  const peso = (kg) => `${String(kg).replace('.', ',')}\u00a0kg`;
   const minuscula = (nome) => nome[0].toLowerCase() + nome.slice(1);
   const seguidos = (partes) => partes.join(', ').replace(/, ([^,]*)$/, ' e $1'); // "a, b e c"
 
-  // o que leva uma caixa, em duas frases: os salgados e os molhos. Os outros produtos não dizem nada.
+  // o que leva uma caixa, em duas frases (os salgados e os molhos), ou como se quer o bolo. Os outros produtos não dizem nada.
   // o espaço entre o número e o nome é dos que não deixam mudar de linha
-  function conteudo({ qtd, salgados, molhos }) {
+  function conteudo({ qtd, salgados, molhos, sabor, tema }) {
+    if (sabor) return [`Sabor: ${sabor}`, ...(tema ? [`Tema e pedidos: ${tema}`] : [])];
     if (!salgados) return [];
     const repetidos = molhos.some((m) => m.qtd > 1);
     return [
@@ -239,7 +255,16 @@
       erros.itens = 'Confirme o que vai dentro das caixas.';
       caixas = [];
     }
-    const { linhas, produtos: soma, entrega, total } = contas({ itens, caixas }, p.modo, ementa);
+    let bolo = null;
+    if (dados.bolo !== null && dados.bolo !== undefined) {
+      bolo = { kg: dados.bolo.kg, sabor: limpo(dados.bolo.sabor), tema: limpo(dados.bolo.tema) };
+      if (!ementa.bolo || !pesoCerto(bolo.kg, ementa.bolo)) {
+        erros.itens = 'Confirme o peso do bolo.';
+        bolo = null;
+      } else if (!/\p{L}/u.test(bolo.sabor)) erros.bolo = 'Diga-nos o sabor do bolo.';
+      else if (bolo.sabor.length > 100 || bolo.tema.length > 200) erros.bolo = 'Escreva menos no sabor e nos pedidos do bolo.';
+    }
+    const { linhas, produtos: soma, entrega, total } = contas({ itens, caixas, bolo }, p.modo, ementa);
     // uma caixa chega para encomendar; o mínimo é para o resto
     if (soma < regras.minimo && !caixas.length) erros.minimo = `Faltam ${euro(regras.minimo - soma)} para o mínimo de ${euro(regras.minimo)}.`;
 
@@ -247,6 +272,6 @@
   }
 
   globalThis.HaFesta = {
-    MAX_LOTES, MAX_CAIXAS, MAX_NOTAS, lerPagina, contas, completar, conteudo, validar, horasDoDia, primeiroDia, ultimoDia, euro, minuscula, seguidos, textoDia, textoHora, telefone, textoTelefone,
+    MAX_LOTES, MAX_CAIXAS, MAX_NOTAS, lerPagina, contas, completar, conteudo, validar, horasDoDia, primeiroDia, ultimoDia, euro, peso, minuscula, seguidos, textoDia, textoHora, telefone, textoTelefone,
   };
 })();

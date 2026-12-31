@@ -42,7 +42,7 @@
 .pedido-contacto { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .pedido-contacto a { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pedido ul { margin: 4px 0 10px; font-size: 19px; line-height: 1.45; }
-.pedido li p { font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.pedido li p { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; text-wrap: pretty; }
 .pedido li p:last-child { margin-bottom: 8px; }
 .pedido-notas { justify-self: start; margin: 0 0 10px; padding: 8px 16px; border-radius: 14px; background: #FFE9A8; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 .pedido-onde { overflow-wrap: anywhere; }

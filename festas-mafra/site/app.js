@@ -5,7 +5,7 @@
 
   const $ = (s, raiz = document) => raiz.querySelector(s);
   const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
-  const { euro, minuscula, seguidos, textoDia, textoHora, textoTelefone, completar, conteudo, MAX_LOTES, MAX_CAIXAS } = HaFesta;
+  const { euro, minuscula, seguidos, textoDia, textoHora, textoTelefone, peso, completar, conteudo, MAX_LOTES, MAX_CAIXAS } = HaFesta;
   const inteiros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
   const euroCerto = (c) => inteiros.format(c / 100);
   const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -47,14 +47,14 @@
   let pendente; // encomenda que foi para pagamento e ainda não se sabe se ficou paga
   const lerGuardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; } };
   const guardar = () => {
-    try { localStorage.setItem(CHAVE, JSON.stringify({ itens, caixas, pendente, pessoas: pessoasCalc(), modo: modoCalc() })); } catch { /* sem armazenamento: a encomenda dura até fechar a página */ }
+    try { localStorage.setItem(CHAVE, JSON.stringify({ itens, caixas, bolo: oBolo(), pendente, pessoas: pessoasCalc(), modo: modoCalc() })); } catch { /* sem armazenamento: a encomenda dura até fechar a página */ }
   };
   // o que se escreve nos formulários e os recados entre páginas duram até fechar o separador
   const lembrar = (chave, v) => { try { sessionStorage.setItem(`${CHAVE}-${chave}`, JSON.stringify(v)); } catch { /* não se lembra */ } };
   const recordar = (chave) => { try { return JSON.parse(sessionStorage.getItem(`${CHAVE}-${chave}`)); } catch { return null; } };
 
   const modo = () => ($('#enc-entrega').checked ? 'entrega' : 'levantamento');
-  const conta = () => HaFesta.contas({ itens, caixas }, modo(), EMENTA);
+  const conta = () => HaFesta.contas({ itens, caixas, bolo: oBolo() }, modo(), EMENTA);
 
   /* ---------- Conta da festa ---------- */
   const campoPessoas = $('#calc-pessoas');
@@ -221,6 +221,65 @@
 
   const naEncomenda = (tipo) => caixas.filter((c) => c.tipo === tipo).reduce((s, c) => s + c.qtd, 0);
 
+  /* ---------- Bolo ----------
+     O formulário é o próprio bolo: depois de estar na encomenda, o que se muda nele muda-se nela. */
+  const BOLO = EMENTA.bolo;
+  let kg = 2;
+  let comBolo = false;
+  const oBolo = () => (comBolo ? { kg, sabor: valor('#bolo-sabor'), tema: valor('#bolo-tema').replace(/\s+/g, ' ') } : null);
+  const temSabor = () => /\p{L}/u.test(valor('#bolo-sabor'));
+
+  function desenharBolo() {
+    const [de, ate] = $('[data-regra="pp-bolo"]').textContent.match(/\d+/g).map((n) => Math.round(n * kg));
+    $('#bolo-kg').textContent = peso(kg);
+    $('#bolo-preco').textContent = euro(kg * BOLO.preco);
+    $('#bolo-chega').textContent = `Chega para ${de} a ${ate} pessoas.${kg === BOLO.max ? ' Para um bolo maior, fale connosco.' : ''}`;
+    $('#bolo-menos').disabled = kg === BOLO.min;
+    $('#bolo-mais').disabled = kg === BOLO.max;
+    $('#bolo-juntar').textContent = comBolo ? 'Ver encomenda' : 'Juntar à encomenda';
+    $('#bolo-tirar').hidden = !comBolo;
+  }
+
+  function erroBolo(texto) {
+    $('#erro-bolo').textContent = texto;
+    if (texto) $('#bolo-sabor').setAttribute('aria-invalid', 'true'); else $('#bolo-sabor').removeAttribute('aria-invalid');
+  }
+
+  function mudouBolo() {
+    lembrar('bolo', { kg, sabor: valor('#bolo-sabor'), tema: valor('#bolo-tema') });
+    atualizar();
+  }
+
+  function pesar(passo) {
+    kg = limitar(kg + passo * BOLO.passo, BOLO.min, BOLO.max);
+    mudouBolo();
+    if (comBolo) anunciar('Bolo', peso(kg));
+  }
+
+  function tirarBolo() {
+    comBolo = false;
+    erroBolo('');
+    atualizar();
+    anunciar('Bolo', 'nenhum');
+  }
+
+  if (BOLO) {
+    const [menos, mais] = [$('#bolo-menos'), $('#bolo-mais')];
+    menos.addEventListener('click', () => { pesar(-1); if (menos.disabled) mais.focus(); });
+    mais.addEventListener('click', () => { pesar(1); if (mais.disabled) menos.focus(); });
+    $('#bolo-form').addEventListener('input', () => { erroBolo(comBolo && !temSabor() ? 'Diga-nos o sabor do bolo.' : ''); mudouBolo(); });
+    $('#bolo-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (comBolo) { abrir(); return; }
+      if (!temSabor()) { erroBolo('Diga-nos o sabor do bolo.'); $('#bolo-sabor').focus(); return; }
+      comBolo = true;
+      mudouBolo();
+      anunciar('Bolo', peso(kg));
+      juntou({ id: 'bolo' });
+    });
+    $('#bolo-tirar').addEventListener('click', () => { tirarBolo(); $('#bolo-juntar').focus(); });
+  }
+
   /* ---------- Linhas da encomenda ---------- */
   // fotografia, nome, preço e − 25 +
   function fazerLinha({ id, nome, total }, foto, quantos, lote, mudar) {
@@ -239,19 +298,31 @@
     return li;
   }
 
-  function linhaDaCaixa(l, i) {
-    const li = fazerLinha({ ...l, id: `caixa-${i}` }, PRODUTO[l.id].foto, l.qtd, 1, (passo) => maisCaixas(i, passo));
-    const mudar = document.createElement('button');
-    mudar.type = 'button';
-    mudar.id = `caixa-${i}-mudar`;
-    mudar.className = 'botao-texto';
-    mudar.textContent = 'Mudar o que leva';
-    mudar.addEventListener('click', () => mudarCaixa(i));
+  // por baixo do nome: o que leva, e um botão para o mudar
+  function comConteudo(li, l, texto, aoCarregar) {
+    const mudar = Object.assign(document.createElement('button'), { type: 'button', id: `${li.id}-mudar`, className: 'botao-texto', textContent: texto });
+    mudar.addEventListener('click', aoCarregar);
     const dentro = document.createElement('div');
     dentro.className = 'linha-dentro';
     dentro.append(...conteudo(l).map((frase) => Object.assign(document.createElement('p'), { textContent: frase })), mudar);
     li.append(dentro);
     return li;
+  }
+
+  const linhaDaCaixa = (l, i) => comConteudo(
+    fazerLinha({ ...l, id: `caixa-${i}` }, PRODUTO[l.id].foto, l.qtd, 1, (passo) => maisCaixas(i, passo)),
+    l, 'Mudar o que leva', () => mudarCaixa(i),
+  );
+
+  function linhaDoBolo(l) {
+    const minimo = kg === BOLO.min; // daqui para baixo não há bolo
+    const li = fazerLinha({ ...l, nome: 'Bolo', id: 'linha-bolo' }, $('.bolo-foto img').getAttribute('src'), peso(kg), peso(BOLO.passo), (passo) => (minimo && passo < 0 ? tirarBolo() : pesar(passo)));
+    if (minimo) $('#linha-bolo-menos', li).setAttribute('aria-label', 'Tirar o bolo');
+    return comConteudo(li, l, 'Mudar o bolo', () => {
+      fechar();
+      $('#bolo-form').scrollIntoView({ block: 'center' });
+      $('#bolo-sabor').focus({ preventScroll: true });
+    });
   }
 
   function atualizar() {
@@ -271,9 +342,11 @@
     contar($('#pilula-total'), soma, euro);
     $('#enc-linhas').replaceChildren(...ls.map((l, i) => { // as caixas vêm primeiro, pela mesma ordem
       if (i < caixas.length) return linhaDaCaixa(l, i);
+      if (l.id === 'bolo') return linhaDoBolo(l);
       const p = PRODUTO[l.id];
       return fazerLinha({ ...l, id: `linha-${p.id}` }, p.foto, l.qtd, p.lote, (passo) => mudar(p.id, passo));
     }));
+    if (BOLO) desenharBolo();
     $('#enc-vazio').hidden = ls.length > 0;
     $('#enc-dados').hidden = !ls.length;
     $('#enc-fundo').hidden = !ls.length;
@@ -314,7 +387,7 @@
   /* ---------- Dados de quem encomenda ---------- */
   const CAMPOS = ['nome', 'telefone', 'dia', 'hora', 'localidade', 'morada', 'notas'];
   const campo = (nome) => $(`#enc-${nome}`);
-  const dados = () => ({ ...Object.fromEntries(CAMPOS.map((c) => [c, campo(c).value])), modo: modo(), itens, caixas });
+  const dados = () => ({ ...Object.fromEntries(CAMPOS.map((c) => [c, campo(c).value])), modo: modo(), itens, caixas, bolo: oBolo() });
 
   if (EMENTA.localidades.length === 1) { // só há uma: vem escolhida
     campo('localidade').replaceChildren();
@@ -339,7 +412,7 @@
   }
   function mostrarErros(erros) {
     CAMPOS.forEach((c) => erro(c, erros[c] || ''));
-    $('#erro-geral').textContent = erros.minimo || erros.itens || '';
+    $('#erro-geral').textContent = erros.minimo || erros.itens || erros.bolo || '';
     const primeiro = CAMPOS.find((c) => erros[c]);
     if (primeiro) campo(primeiro).focus();
     return Object.keys(erros).length > 0;
@@ -354,7 +427,7 @@
     } else if (CAMPOS.includes(nome) && e.target.value) erro(nome, '');
     if (nome === 'modo') { erro('localidade', ''); erro('morada', ''); }
     atualizarConta();
-    lembrar('dados', { ...dados(), itens: undefined, caixas: undefined });
+    lembrar('dados', { ...dados(), itens: undefined, caixas: undefined, bolo: undefined });
   });
 
   /* ---------- Pagar ---------- */
@@ -430,27 +503,6 @@
   }
   $('#enc-whatsapp').addEventListener('click', (e) => { if (mostrarErros(HaFesta.validar(dados(), EMENTA).erros)) e.preventDefault(); });
 
-  // o pedido do bolo segue por uma ligação para o WhatsApp, por isso o Enter tem de ser tratado à parte
-  function enviarComEnter(form, ligacao) {
-    form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input')) return;
-      e.preventDefault();
-      ligacao.click();
-    });
-  }
-
-  /* ---------- Bolo ---------- */
-  function pedidoBolo() {
-    const m = ['Olá! Gostava de saber o preço de um bolo de festa.'];
-    if (valor('#bolo-pessoas')) m.push(`Pessoas: ${valor('#bolo-pessoas')}`);
-    if (valor('#bolo-sabor')) m.push(`Sabor: ${valor('#bolo-sabor')}`);
-    if (valor('#bolo-tema')) m.push(`Tema ou frase: ${valor('#bolo-tema')}`);
-    $('#bolo-enviar').href = `${EMENTA.whatsapp}?text=${encodeURIComponent(m.join('\n'))}`;
-  }
-  $('#bolo-form').addEventListener('input', () => { pedidoBolo(); lembrar('bolo', Object.fromEntries(new FormData($('#bolo-form')))); });
-  enviarComEnter($('#bolo-form'), $('#bolo-enviar'));
-
   /* ---------- Arranque ---------- */
   function carregar() {
     const g = lerGuardado();
@@ -458,6 +510,14 @@
     Object.entries(g.itens || {}).forEach(([id, q]) => { if (PRODUTO[id] && PRODUTO[id].grupo !== 'caixas' && q > 0) itens[id] = limitar(Math.round(q), 1, MAX_LOTES); });
     // se a ementa mudou desde a última visita, o que já não existe troca-se por um pouco de tudo
     caixas = [g.caixas].flat().filter((c) => CAIXAS.some((p) => p.id === c?.tipo)).slice(0, MAX_CAIXAS).map((c) => completar({ ...c, qtd: limitar(Math.round(c.qtd) || 1, 1, MAX_LOTES) }, EMENTA));
+    if (BOLO) { // o da encomenda ou, se não houver, o que estava a ser escrito
+      const b = Object(g.bolo || recordar('bolo'));
+      const escrito = (v, maximo) => (typeof v === 'string' ? v.slice(0, maximo) : '');
+      kg = limitar(Math.floor((Number(b.kg) || 2) / BOLO.passo) * BOLO.passo, BOLO.min, BOLO.max);
+      $('#bolo-sabor').value = escrito(b.sabor, 100);
+      $('#bolo-tema').value = escrito(b.tema, 200);
+      comBolo = Boolean(g.bolo) && temSabor();
+    }
     pendente = g.pendente;
     if (g.pessoas) campoPessoas.value = limitar(Number(g.pessoas) || 20, 4, 500);
     if (g.modo === 'refeicao') $('#calc-refeicao').checked = true;
@@ -475,8 +535,6 @@
     campo(c).value = d[c];
     if (!campo(c).value) campo(c).value = antes; // uma localidade que entretanto saiu da lista
   });
-  Object.entries(recordar('bolo') || {}).forEach(([nome, v]) => { $(`#bolo-${nome}`).value = v; });
-  pedidoBolo();
   carregar();
   verPendente();
   addEventListener('pageshow', (e) => { if (e.persisted) { aPagar(false); carregar(); verPendente(); } }); // o navegador guardou a página tal como estava

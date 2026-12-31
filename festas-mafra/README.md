@@ -56,7 +56,7 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 
 | O quê | O que lá está agora | Onde |
 |---|---|---|
-| WhatsApp | 935 700 946 | as seis ligações `wa.me/351935700946`, o número escrito no rodapé e `condicoes.html` |
+| WhatsApp | 935 700 946 | as cinco ligações `wa.me/351935700946`, o número escrito no rodapé e `condicoes.html` |
 | Morada | Rua Nossa Senhora da Paz, 5A, Mafra. **Falta o código postal** | rodapé (`#loja`) e `condicoes.html` |
 | Dias e horas para entregar ou levantar | segunda a sábado, das 9h às 19h | rodapé, valores com `data-regra` |
 | Email e NIF | preenchidos | rodapé (`#nif`) e `condicoes.html` |
@@ -65,6 +65,7 @@ Os preços, as regras, o horário e as localidades estão só em `site/index.htm
 | Preços dos salgados por sabor e dos doces | escolhidos a partir do mercado | dentro de `<strong>` em cada produto |
 | Embalagem e saco | não se cobram (na Glovo são 0,37 € e 0,10 €) | se quiser cobrá-los, somar ao preço das caixas |
 | Mínimo sem caixas, entrega, antecedência | 15 €, 0,49 €, 48 horas | valores com `data-regra`. Para oferecer a entrega a partir de certo valor, escrever ao lado dela `, grátis a partir de <span data-regra="gratis">40 €</span>` |
+| Bolo | 25 € o quilo, de 1 a 10 kg, de meio em meio quilo. Um quilo para 8 a 10 pessoas | preço em `data-regra="bolo"`; pesos em `data-min`, `data-max` e `data-passo`, na secção `#bolo`; pessoas em `data-regra="pp-bolo"`, nas "Perguntas" |
 | Quantidades por pessoa | 12, 6 e 5 | valores com `data-regra`, em "Perguntas" |
 | Localidades | Mafra | `#localidades`, separadas por vírgulas (a lista da encomenda vem daqui). A entrega custa o mesmo em todas |
 | Alergénios | uma lista por produto, com o que estas receitas costumam levar: **confirmar com os ingredientes reais e os rótulos** | "Perguntas", linhas com `data-alergenios` |
@@ -105,9 +106,13 @@ A conta da festa enche-se com a caixa maior; o que falta vai na caixa mais peque
 
 Para acrescentar outro produto, copiar um que já exista e mudar o `id`, o `data-id` e as imagens.
 
+## Bolo ao quilo
+
+Quem encomenda escolhe o peso e escreve o sabor (obrigatório), o tema e o que mais quiser. O bolo segue com o resto da encomenda e paga-se no site; o que se escreveu aparece na confirmação, na página do negócio e no email. Cada encomenda leva um bolo: para dois, escolhe-se o peso dos dois e explica-se nos pedidos. O formulário da página é o próprio bolo, por isso o que se muda nele muda-se logo na encomenda.
+
 ## Valores que mudam em dois sítios
 
-Duas coisas acompanham os preços à mão: a frase "Contas feitas" no topo, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
+Três coisas acompanham os preços à mão: a frase "Contas feitas" no topo e o preço do bolo de 2 kg, que o `app.js` corrige ao abrir, e o nome dos botões "Juntar 25", que deve ser igual ao `data-lote` do produto.
 
 ## Como se paga
 

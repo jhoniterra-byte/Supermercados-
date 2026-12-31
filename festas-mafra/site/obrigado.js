@@ -46,8 +46,9 @@
   function esvaziar() {
     try {
       const g = JSON.parse(localStorage.getItem('ha-festa-2')) || {};
-      if (g.pendente === id) localStorage.setItem('ha-festa-2', JSON.stringify({ ...g, itens: {}, caixas: [], pendente: undefined }));
+      if (g.pendente === id) localStorage.setItem('ha-festa-2', JSON.stringify({ ...g, itens: {}, caixas: [], bolo: undefined, pendente: undefined }));
       sessionStorage.removeItem('ha-festa-2-recado');
+      sessionStorage.removeItem('ha-festa-2-bolo');
     } catch { /* sem armazenamento não há carrinho para esvaziar */ }
   }
 
