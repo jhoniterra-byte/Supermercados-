@@ -66,6 +66,8 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 .cabecalho a:not(.marca):hover { text-decoration: underline; }
 .cabecalho-contacto { margin-left: auto; }
 
+[data-regra] { white-space: nowrap; }
+
 /* Cenas que se montam peça a peça (animacao.js): base vazia, tela com as peças e a imagem inteira por cima */
 .cena { position: relative; }
 .cena > img { width: 100%; }
@@ -252,7 +254,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
 .perguntas details { border-bottom: 2px solid var(--rosa); }
 .perguntas summary {
   display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; padding: 14px 0; cursor: pointer; list-style: none;
-  font: 700 clamp(20px, 1.7vw, 25px)/1.2 var(--titulo); color: var(--ginja);
+  font: 700 clamp(20px, 1.7vw, 25px)/1.2 var(--titulo); color: var(--ginja); text-wrap: balance;
 }
 .perguntas summary::-webkit-details-marker { display: none; }
 .perguntas summary::after { content: "+"; flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding-bottom: 3px; border-radius: 50%; background: var(--rosa); font: 700 23px/1 var(--texto); }
@@ -431,7 +433,7 @@ h2 { font-size: clamp(42px, 5.6vw, 88px); }
   .prato, .prato:nth-child(even) { background: none; }
   .prato-foto, .prato:nth-child(even) .prato-foto { order: 0; width: 106%; margin-inline: -3%; }
   .prato-texto, .prato:nth-child(even) .prato-texto { min-height: 0; padding: clamp(22px, 2.1vw, 36px); }
-  .prato { height: var(--casa); }
+  .prato { height: var(--casa); grid-template-rows: minmax(0, 1fr); }
   .prato:nth-child(4n+3) .prato-foto, .prato:nth-child(4n) .prato-foto { order: 2; }
   .prato h3 { font-size: clamp(24px, 2.05vw, 34px); }
   .prato-desc { font-size: clamp(16px, 1.2vw, 19px); }

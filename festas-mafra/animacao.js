@@ -185,6 +185,12 @@
     const dados = window.CENAS[c.nome];
     const ctx = tela.getContext('2d');
     const L = Math.min(1300, Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1)));
+    const acabar = () => {
+      el.classList.replace('a-montar', 'montado');
+      base.remove();
+      tela.remove();
+    };
+    if (!L) { acabar(); return; } // escondida neste ecrã
     tela.width = tela.height = L;
     const fim = Math.max(...pecas.map((p) => p.inicio + p.dura));
 
@@ -242,33 +248,28 @@
       ctx.restore();
     };
 
-    return new Promise((pronto) => {
-      let t0;
-      const quadro = (agora) => {
-        t0 ??= agora;
-        const s = (agora - t0) / 1000;
-        const sombras = guiao.sombras ? suave(prender((s - guiao.sombras[0]) / (guiao.sombras[1] - guiao.sombras[0]))) : 0;
-        ctx.clearRect(0, 0, L, L);
-        ctx.drawImage(base, 0, 0, L, L);
-        base.style.visibility = 'hidden';
-        if (guiao.frente) avancar(s); else passarPara(comSombras, sombras);
-        const noAr = [];
-        for (const p of pecas) {
-          const t = Math.min(1, (s - p.inicio) / p.dura);
-          if (t <= 0) continue;
-          if (guiao.deCima && t < IMPACTO) noAr.push([p, t]); // o que ainda cai passa por cima do que já pousou
-          else guiao.desenhar(ctx, folha, p, t, L, dados, sombras);
-        }
-        for (const [p, t] of noAr) guiao.desenhar(ctx, folha, p, t, L, dados, sombras);
-        passarPara(final, suave(prender((s - fim) / DESFECHO)));
-        if (s < fim + DESFECHO) { requestAnimationFrame(quadro); return; }
-        el.classList.replace('a-montar', 'montado');
-        base.remove();
-        tela.remove();
-        pronto();
-      };
-      requestAnimationFrame(quadro);
-    });
+    let t0;
+    const quadro = (agora) => {
+      t0 ??= agora;
+      const s = (agora - t0) / 1000;
+      const sombras = guiao.sombras ? suave(prender((s - guiao.sombras[0]) / (guiao.sombras[1] - guiao.sombras[0]))) : 0;
+      ctx.clearRect(0, 0, L, L);
+      ctx.drawImage(base, 0, 0, L, L);
+      base.style.visibility = 'hidden';
+      if (guiao.frente) avancar(s); else passarPara(comSombras, sombras);
+      const noAr = [];
+      for (const p of pecas) {
+        const t = Math.min(1, (s - p.inicio) / p.dura);
+        if (t <= 0) continue;
+        if (guiao.deCima && t < IMPACTO) noAr.push([p, t]); // o que ainda cai passa por cima do que já pousou
+        else guiao.desenhar(ctx, folha, p, t, L, dados, sombras);
+      }
+      for (const [p, t] of noAr) guiao.desenhar(ctx, folha, p, t, L, dados, sombras);
+      passarPara(final, suave(prender((s - fim) / DESFECHO)));
+      if (s < fim + DESFECHO) requestAnimationFrame(quadro);
+      else acabar();
+    };
+    requestAnimationFrame(quadro);
   }
 
   // que parte do elemento está no ecrã, de 0 a 1
