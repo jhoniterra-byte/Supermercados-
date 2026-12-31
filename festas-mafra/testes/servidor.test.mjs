@@ -417,6 +417,23 @@ describe('regras', () => {
     assert.equal(texto('site/condicoes.html').includes('Estados Unidos'), passamPelosEUA);
   });
 
+  test('cada salgado das caixas tem as imagens que a caixa mostra ao encher-se, e está na frase da página', () => {
+    const ler = (f) => readFileSync(new URL(`../site/${f}`, import.meta.url));
+    const medidas = (webp) => [webp.readUIntLE(24, 3) + 1, webp.readUIntLE(27, 3) + 1]; // largura e altura, no cabeçalho VP8X
+    const frase = ler('index.html').toString().match(/id="caixas-sabores">([^<]*)</)[1];
+    for (const { id, nome } of ementa.sabores) {
+      assert.deepEqual(medidas(ler(`img/mini-${id}.webp`)), [1240, 248], nome);
+      assert.deepEqual(medidas(ler(`img/mini-${id}-g.webp`)), [800, 400], nome);
+    }
+    assert.equal(frase, regras.seguidos(ementa.sabores.map((s) => regras.minuscula(s.nome))));
+  });
+
+  test('as caixas podem levar kibes e risoles', () => {
+    const nomes = Object.fromEntries(ementa.sabores.map((s) => [s.id, s.nome]));
+    assert.equal(nomes.kibe, 'Kibes');
+    assert.equal(nomes.risole, 'Risoles de carne');
+  });
+
   test('os preços da página leem-se todos', () => {
     assert.ok(ementa.produtos.length > 0);
     assert.ok(ementa.produtos.every((p) => Number.isInteger(p.preco) && p.preco > 0));
