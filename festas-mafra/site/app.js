@@ -316,7 +316,7 @@
 
   function linhaDoBolo(l) {
     const minimo = kg === BOLO.min; // daqui para baixo não há bolo
-    const li = fazerLinha({ ...l, nome: 'Bolo', id: 'linha-bolo' }, $('.bolo-foto img').getAttribute('src'), peso(kg), peso(BOLO.passo), (passo) => (minimo && passo < 0 ? tirarBolo() : pesar(passo)));
+    const li = fazerLinha({ ...l, nome: 'Bolo', id: 'linha-bolo' }, $('.bolo-foto .cena-final').getAttribute('src'), peso(kg), peso(BOLO.passo), (passo) => (minimo && passo < 0 ? tirarBolo() : pesar(passo)));
     if (minimo) $('#linha-bolo-menos', li).setAttribute('aria-label', 'Tirar o bolo');
     return comConteudo(li, l, 'Mudar o bolo', () => {
       fechar();
